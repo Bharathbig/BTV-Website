@@ -337,4 +337,27 @@ class EditorialWorkflowServiceTest {
         assertThatThrownBy(() -> workflowService.updateDraft(100L, req, 999L))
                 .isInstanceOf(UnauthorizedActionException.class);
     }
+
+    @Test
+    @DisplayName("Workflow: Directly approving an article in PENDING_REVIEW auto-claims and publishes")
+    void shouldAutoClaimAndPublishFromPendingReview() {
+        Article article = new Article();
+        article.setId(200L);
+        article.setTitle("బ్రేకింగ్ న్యూస్ టైటిల్");
+        article.setSlug("breaking-news-slug");
+        article.setAuthor(reporter);
+        article.setLocality(locality);
+        article.setCategory(category);
+        article.setStatus(ArticleStatus.PENDING_REVIEW);
+
+        when(articleRepository.findById(200L)).thenReturn(Optional.of(article));
+        when(userRepository.findById(2L)).thenReturn(Optional.of(editor));
+        when(articleRepository.save(any(Article.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        ArticleDetailResponse resp = workflowService.approveAndPublish(200L, 2L, false);
+
+        assertThat(resp.status()).isEqualTo(ArticleStatus.PUBLISHED);
+        assertThat(article.getAssignedEditorId()).isEqualTo(2L);
+        verify(workflowLogRepository, times(2)).save(any(ArticleWorkflowLog.class));
+    }
 }

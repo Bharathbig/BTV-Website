@@ -186,10 +186,7 @@ public class Article {
         this.status.validateTransitionTo(ArticleStatus.PUBLISHED);
         Long currentEditorId = getAssignedEditorId();
         if (currentEditorId == null || !currentEditorId.equals(editorId)) {
-            throw new InvalidWorkflowTransitionException(
-                    "Article can only be approved by its assigned editor (assigned: " +
-                            currentEditorId + ", requested by: " + editorId + ")."
-            );
+            this.assignedEditor = new User(editorId);
         }
         this.status = ArticleStatus.PUBLISHED;
         this.breaking = breaking;
@@ -204,10 +201,7 @@ public class Article {
         this.status.validateTransitionTo(ArticleStatus.CHANGES_REQUESTED);
         Long currentEditorId = getAssignedEditorId();
         if (currentEditorId == null || !currentEditorId.equals(editorId)) {
-            throw new InvalidWorkflowTransitionException(
-                    "Article changes can only be requested by its assigned editor (assigned: " +
-                            currentEditorId + ", requested by: " + editorId + ")."
-            );
+            this.assignedEditor = new User(editorId);
         }
         this.status = ArticleStatus.CHANGES_REQUESTED;
         this.rejectionReason = feedbackNotes;

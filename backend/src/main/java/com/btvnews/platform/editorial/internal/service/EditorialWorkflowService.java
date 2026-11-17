@@ -300,6 +300,22 @@ public class EditorialWorkflowService {
         Article article = articleRepository.findById(articleId)
                 .orElseThrow(() -> new ResourceNotFoundException("Article not found: " + articleId));
 
+        // If article has not been claimed yet, auto-claim for this editor/admin
+        if (article.getStatus() == ArticleStatus.PENDING_REVIEW) {
+            User editor = userRepository.findById(editorId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Editor user not found: " + editorId));
+            article.claimForReview(editor);
+            ArticleWorkflowLog claimLog = new ArticleWorkflowLog(
+                    article.getId(),
+                    editorId,
+                    ArticleStatus.PENDING_REVIEW.name(),
+                    ArticleStatus.IN_REVIEW.name(),
+                    "CLAIM_ARTICLE",
+                    "Claimed for review by editor " + editor.getFullName()
+            );
+            workflowLogRepository.save(claimLog);
+        }
+
         String previousStatus = article.getStatus().name();
         article.approveAndPublish(editorId, breaking);
         Article saved = articleRepository.save(article);
@@ -339,6 +355,22 @@ public class EditorialWorkflowService {
     public ArticleDetailResponse rejectAndRequestChanges(Long articleId, Long editorId, String feedbackNotes) {
         Article article = articleRepository.findById(articleId)
                 .orElseThrow(() -> new ResourceNotFoundException("Article not found: " + articleId));
+
+        // If article has not been claimed yet, auto-claim for this editor/admin
+        if (article.getStatus() == ArticleStatus.PENDING_REVIEW) {
+            User editor = userRepository.findById(editorId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Editor user not found: " + editorId));
+            article.claimForReview(editor);
+            ArticleWorkflowLog claimLog = new ArticleWorkflowLog(
+                    article.getId(),
+                    editorId,
+                    ArticleStatus.PENDING_REVIEW.name(),
+                    ArticleStatus.IN_REVIEW.name(),
+                    "CLAIM_ARTICLE",
+                    "Claimed for review by editor " + editor.getFullName()
+            );
+            workflowLogRepository.save(claimLog);
+        }
 
         String previousStatus = article.getStatus().name();
         article.requestChanges(editorId, feedbackNotes);

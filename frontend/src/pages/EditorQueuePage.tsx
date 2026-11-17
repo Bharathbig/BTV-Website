@@ -135,6 +135,9 @@ export const EditorQueuePage: React.FC = () => {
   const handleApprove = async () => {
     if (!selectedArticleId) return;
     try {
+      if (detailedArticle?.status === 'PENDING_REVIEW') {
+        await claimArticle(selectedArticleId).unwrap();
+      }
       await approveArticle({
         id: selectedArticleId,
         data: { breaking: isBreaking },
@@ -161,6 +164,9 @@ export const EditorQueuePage: React.FC = () => {
     }
 
     try {
+      if (detailedArticle?.status === 'PENDING_REVIEW') {
+        await claimArticle(selectedArticleId).unwrap();
+      }
       await rejectArticle({
         id: selectedArticleId,
         data: { feedbackNotes: feedbackNotes.trim() },
