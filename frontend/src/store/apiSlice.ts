@@ -24,7 +24,7 @@ import { RootState } from './store';
 export const apiSlice = createApi({
   reducerPath: 'api',
   baseQuery: fetchBaseQuery({
-    baseUrl: '/',
+    baseUrl: ((import.meta as any).env?.VITE_API_URL as string) || '/',
     prepareHeaders: (headers, { getState }) => {
       const state = getState() as RootState;
       const token = state.auth.token || localStorage.getItem('btv_token');

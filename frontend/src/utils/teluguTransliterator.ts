@@ -206,6 +206,14 @@ const CONSONANTS: Record<string, string> = {
 };
 
 /**
+ * Synchronous word transliterator for spacebar phonetic typing
+ */
+export function transliterateTeluguWord(word: string): string {
+  const candidates = transliterateWordOffline(word);
+  return candidates[0] || word;
+}
+
+/**
  * Rule-based offline Roman-to-Telugu transliteration
  */
 export function transliterateWordOffline(word: string): string[] {

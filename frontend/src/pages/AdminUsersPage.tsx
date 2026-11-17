@@ -8,7 +8,7 @@ import {
   useUpdateUserStatusMutation,
 } from '@/store/apiSlice';
 import { Role } from '@/types';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
+import { Card, CardHeader, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import {
@@ -21,6 +21,7 @@ import {
   UserCheck,
   UserX,
   Filter,
+  RotateCcw,
 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -89,26 +90,26 @@ export const AdminUsersPage: React.FC = () => {
     switch (role) {
       case 'ROLE_ADMIN':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-100 text-purple-800">
-            <Shield className="h-3 w-3" /> Admin
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-950/80 text-purple-200 border border-purple-500/40">
+            <Shield className="h-3 w-3 text-purple-400" /> Admin
           </span>
         );
       case 'ROLE_EDITOR':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">
-            <UserCheck className="h-3 w-3" /> Editor
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-950/80 text-blue-200 border border-blue-500/40">
+            <UserCheck className="h-3 w-3 text-blue-400" /> Editor
           </span>
         );
       case 'ROLE_REPORTER':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
-            <Users className="h-3 w-3" /> Reporter
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-950/80 text-amber-200 border border-amber-500/40">
+            <Users className="h-3 w-3 text-amber-400" /> Reporter
           </span>
         );
       case 'ROLE_USER':
       default:
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-700">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white/10 text-slate-300 border border-white/15">
             User (Reader)
           </span>
         );
@@ -120,38 +121,45 @@ export const AdminUsersPage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
         <div>
-          <h1 className="text-2xl font-black text-gray-900 flex items-center gap-2">
-            <Shield className="h-7 w-7 text-red-600" />
-            User Management & Role Assignment
-          </h1>
-          <p className="text-sm text-gray-500 mt-1">
-            Review registered members and assign Reporter, Editor, or Admin privileges.
-          </p>
+          <div className="flex items-center gap-2">
+            <div className="p-2 rounded-xl bg-purple-950/60 border border-purple-500/40 text-purple-400">
+              <Shield className="h-6 w-6" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-black text-white">
+                Admin Console: User Management
+              </h1>
+              <p className="text-xs text-slate-400 mt-0.5">
+                Manage registered journalists, editors, localities, and access permissions.
+              </p>
+            </div>
+          </div>
         </div>
 
         <Button
           variant="outline"
           size="sm"
           onClick={() => refetch()}
-          className="self-start md:self-auto text-xs"
+          className="self-start md:self-auto text-xs bg-white/5 hover:bg-white/10 border-white/15 text-slate-200 gap-1.5"
         >
-          Refresh User List
+          <RotateCcw className="h-3.5 w-3.5" />
+          <span>Refresh List</span>
         </Button>
       </div>
 
-      {/* Main Content */}
-      <Card className="shadow-md border-gray-200">
-        <CardHeader className="pb-4 border-b border-gray-100">
+      {/* Main Content Card */}
+      <Card className="rounded-2xl bg-[#0D1635]/80 backdrop-blur-xl border border-white/15 shadow-2xl overflow-hidden">
+        <CardHeader className="pb-4 border-b border-white/10">
           <div className="flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
             {/* Search Input */}
             <div className="relative max-w-md w-full">
-              <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
+              <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
               <Input
                 type="text"
                 placeholder="Search by full name or email..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-9 h-9 text-xs"
+                className="pl-9 h-9 text-xs bg-slate-900/80 border-white/15 text-white placeholder-slate-400 rounded-lg"
               />
             </div>
 
@@ -159,10 +167,10 @@ export const AdminUsersPage: React.FC = () => {
             <div className="flex flex-wrap items-center gap-2 text-xs">
               {/* Role Filter Tabs */}
               <div className="flex items-center gap-1 overflow-x-auto pb-1 md:pb-0">
-                <Filter className="h-3.5 w-3.5 text-gray-400 mr-1" />
+                <Filter className="h-3.5 w-3.5 text-slate-400 mr-1" />
                 {[
                   { label: 'All Users', value: 'ALL' },
-                  { label: 'Normal Users', value: 'ROLE_USER' },
+                  { label: 'Readers', value: 'ROLE_USER' },
                   { label: 'Reporters', value: 'ROLE_REPORTER' },
                   { label: 'Editors', value: 'ROLE_EDITOR' },
                   { label: 'Admins', value: 'ROLE_ADMIN' },
@@ -171,10 +179,10 @@ export const AdminUsersPage: React.FC = () => {
                     key={tab.value}
                     type="button"
                     onClick={() => setRoleFilter(tab.value)}
-                    className={`px-2.5 py-1 rounded-md transition-colors whitespace-nowrap font-medium ${
+                    className={`px-2.5 py-1 rounded-lg transition-colors whitespace-nowrap font-medium text-xs ${
                       roleFilter === tab.value
-                        ? 'bg-red-600 text-white font-semibold'
-                        : 'text-gray-600 hover:bg-gray-100'
+                        ? 'bg-red-600 text-white font-bold shadow-sm'
+                        : 'text-slate-300 hover:bg-white/10'
                     }`}
                   >
                     {tab.label}
@@ -183,7 +191,7 @@ export const AdminUsersPage: React.FC = () => {
               </div>
 
               {/* Status Filter Tabs */}
-              <div className="flex items-center gap-1 border-l border-gray-200 pl-2">
+              <div className="flex items-center gap-1 border-l border-white/15 pl-2">
                 {[
                   { label: 'All', value: 'ALL' },
                   { label: 'Active', value: 'ACTIVE' },
@@ -195,8 +203,8 @@ export const AdminUsersPage: React.FC = () => {
                     onClick={() => setStatusFilter(tab.value as 'ALL' | 'ACTIVE' | 'DEACTIVATED')}
                     className={`px-2 py-0.5 rounded text-[11px] transition-colors whitespace-nowrap font-medium ${
                       statusFilter === tab.value
-                        ? 'bg-gray-800 text-white font-semibold'
-                        : 'text-gray-500 hover:bg-gray-100'
+                        ? 'bg-slate-700 text-white font-bold'
+                        : 'text-slate-400 hover:bg-white/5'
                     }`}
                   >
                     {tab.label}
@@ -210,26 +218,26 @@ export const AdminUsersPage: React.FC = () => {
         <CardContent className="p-0">
           {isLoading ? (
             <div className="flex flex-col items-center justify-center py-16 gap-3">
-              <Loader2 className="h-8 w-8 animate-spin text-red-600" />
-              <p className="text-sm text-gray-500 font-medium">Loading registered users...</p>
+              <Loader2 className="h-8 w-8 animate-spin text-red-500" />
+              <p className="text-sm text-slate-400 font-medium">Loading registered users...</p>
             </div>
           ) : error ? (
-            <div className="flex flex-col items-center justify-center py-16 text-center text-red-600 gap-2">
+            <div className="flex flex-col items-center justify-center py-16 text-center text-red-400 gap-2">
               <AlertCircle className="h-8 w-8" />
               <p className="text-sm font-semibold">Failed to load users.</p>
-              <Button variant="outline" size="sm" onClick={() => refetch()} className="mt-2 text-xs">
+              <Button variant="outline" size="sm" onClick={() => refetch()} className="mt-2 text-xs border-white/15 text-white">
                 Retry
               </Button>
             </div>
           ) : filteredUsers.length === 0 ? (
-            <div className="py-16 text-center text-gray-500">
-              <Users className="h-10 w-10 mx-auto text-gray-300 mb-2" />
+            <div className="py-16 text-center text-slate-400">
+              <Users className="h-10 w-10 mx-auto text-slate-600 mb-2" />
               <p className="text-sm font-medium">No users match your criteria.</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-gray-50/75 text-gray-500 font-semibold border-b border-gray-200 uppercase tracking-wider">
+                <thead className="bg-white/5 text-slate-300 font-bold border-b border-white/10 uppercase tracking-wider text-[11px]">
                   <tr>
                     <th className="py-3 px-4">User</th>
                     <th className="py-3 px-4">Email</th>
@@ -241,17 +249,17 @@ export const AdminUsersPage: React.FC = () => {
                     <th className="py-3 px-4 text-right">Registered</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100">
+                <tbody className="divide-y divide-white/5">
                   {filteredUsers.map((u) => (
-                    <tr key={u.id} className="hover:bg-gray-50/60 transition-colors">
-                      <td className="py-3 px-4 font-semibold text-gray-900">
+                    <tr key={u.id} className="hover:bg-white/5 transition-colors">
+                      <td className="py-3 px-4 font-bold text-white">
                         {u.fullName}
                       </td>
-                      <td className="py-3 px-4 text-gray-600 font-mono text-[11px]">
+                      <td className="py-3 px-4 text-slate-300 font-mono text-[11px]">
                         {u.email}
                       </td>
-                      <td className="py-3 px-4 text-gray-600">
-                        {u.assignedLocalityName || <span className="text-gray-400 italic">None</span>}
+                      <td className="py-3 px-4 text-slate-300">
+                        {u.assignedLocalityName || <span className="text-slate-500 italic">None</span>}
                       </td>
                       <td className="py-3 px-4">
                         {getRoleBadge(u.role)}
@@ -261,7 +269,7 @@ export const AdminUsersPage: React.FC = () => {
                           value={u.role}
                           disabled={isUpdating || u.id === user?.id}
                           onChange={(e) => handleRoleChange(u.id, e.target.value as Role)}
-                          className="h-8 text-xs rounded border border-gray-300 bg-white px-2 py-1 font-medium text-gray-700 hover:border-gray-400 focus:outline-none focus:ring-1 focus:ring-red-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="h-8 text-xs rounded-lg border border-white/15 bg-slate-900 px-2 py-1 font-medium text-slate-200 hover:border-white/30 focus:outline-none focus:ring-1 focus:ring-red-500 disabled:opacity-50 disabled:cursor-not-allowed"
                           title={u.id === user?.id ? "You cannot modify your own administrative role." : "Change user role"}
                         >
                           <option value="ROLE_USER">Normal User (Reader)</option>
@@ -272,11 +280,11 @@ export const AdminUsersPage: React.FC = () => {
                       </td>
                       <td className="py-3 px-4">
                         {u.active !== false ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-950/60 text-emerald-300 border border-emerald-500/40">
                             <CheckCircle2 className="h-3 w-3" /> Active
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-800">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-950/60 text-red-300 border border-red-500/40">
                             <UserX className="h-3 w-3" /> Deactivated
                           </span>
                         )}
@@ -288,7 +296,7 @@ export const AdminUsersPage: React.FC = () => {
                             variant="outline"
                             disabled={isUpdatingStatus || u.id === user?.id}
                             onClick={() => handleToggleStatus(u.id, true)}
-                            className="h-7 text-xs border-red-300 text-red-700 hover:bg-red-50 hover:text-red-800 gap-1"
+                            className="h-7 text-xs border-red-500/40 text-red-300 bg-red-950/40 hover:bg-red-900/60 hover:text-white gap-1"
                             title={u.id === user?.id ? "You cannot deactivate your own account" : "Deactivate account"}
                           >
                             <UserX className="h-3.5 w-3.5" />
@@ -300,7 +308,7 @@ export const AdminUsersPage: React.FC = () => {
                             variant="outline"
                             disabled={isUpdatingStatus}
                             onClick={() => handleToggleStatus(u.id, false)}
-                            className="h-7 text-xs border-emerald-300 text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800 gap-1"
+                            className="h-7 text-xs border-emerald-500/40 text-emerald-300 bg-emerald-950/40 hover:bg-emerald-900/60 hover:text-white gap-1"
                             title="Activate account"
                           >
                             <UserCheck className="h-3.5 w-3.5" />
@@ -308,7 +316,7 @@ export const AdminUsersPage: React.FC = () => {
                           </Button>
                         )}
                       </td>
-                      <td className="py-3 px-4 text-right text-gray-400 text-[11px]">
+                      <td className="py-3 px-4 text-right text-slate-400 text-[11px]">
                         {new Date(u.createdAt).toLocaleDateString()}
                       </td>
                     </tr>

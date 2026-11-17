@@ -15,8 +15,10 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-        telugu: ['"Noto Sans Telugu"', 'Inter', 'sans-serif'],
+        sans: ['Roboto', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'sans-serif'],
+        telugu: ['"Noto Sans Telugu"', 'Mandali', 'sans-serif'],
+        mandali: ['Mandali', '"Noto Sans Telugu"', 'sans-serif'],
+        roboto: ['Roboto', 'sans-serif'],
       },
       colors: {
         border: 'hsl(var(--border))',
@@ -24,23 +26,47 @@ export default {
         ring: 'hsl(var(--ring))',
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
+        btvred: {
+          DEFAULT: '#E31B23',
+          hover: '#C5131B',
+          dark: '#7C0A20',
+          500: '#E31B23',
+          600: '#C5131B',
+          700: '#991B1B',
+        },
+        btvblue: {
+          DEFAULT: '#2563EB',
+          dark: '#0B1FD8',
+          light: '#60A5FA',
+        },
+        btvgold: {
+          DEFAULT: '#F3C74A',
+          dark: '#B45309',
+        },
+        navy: {
+          950: '#040817',
+          900: '#070D24',
+          850: '#0B1230',
+          800: '#0F1D4A',
+          700: '#142566',
+        },
         primary: {
-          DEFAULT: 'hsl(var(--primary))',
-          foreground: 'hsl(var(--primary-foreground))',
+          DEFAULT: '#E31B23',
+          foreground: '#FFFFFF',
           50: '#fef2f2',
           100: '#fee2e2',
-          500: '#ef4444',
-          600: '#dc2626',
-          700: '#b91c1c',
-          800: '#991b1b',
+          500: '#E31B23',
+          600: '#C5131B',
+          700: '#991B1B',
+          800: '#7F1D1D',
         },
         secondary: {
           DEFAULT: 'hsl(var(--secondary))',
           foreground: 'hsl(var(--secondary-foreground))',
         },
         destructive: {
-          DEFAULT: 'hsl(var(--destructive))',
-          foreground: 'hsl(var(--destructive-foreground))',
+          DEFAULT: '#EF4444',
+          foreground: '#FFFFFF',
         },
         muted: {
           DEFAULT: 'hsl(var(--muted))',

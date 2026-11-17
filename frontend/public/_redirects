@@ -1,0 +1,5 @@
+# Netlify Redirects & API Reverse Proxy
+# Replace YOUR-RAILWAY-APP.up.railway.app with your actual Railway backend URL
+
+/api/*  https://YOUR-RAILWAY-APP.up.railway.app/api/:splat  200!
+/*      /index.html                                       200

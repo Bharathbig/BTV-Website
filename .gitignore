@@ -31,3 +31,7 @@ Thumbs.db
 # Docker local volumes (keep docker-compose.yml)
 pgdata/
 redisdata/
+
+# Reference UI Extract
+reference_ui/
+reference.zip

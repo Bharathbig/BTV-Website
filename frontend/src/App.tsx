@@ -17,18 +17,23 @@ export function App() {
         {/* Public Reader Portal */}
         <Route path="/" element={<HomePage />} />
         <Route path="/article/:slug" element={<ArticleReadPage />} />
+        <Route path="/articles/:slug" element={<ArticleReadPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
 
-        {/* Reporter Studio */}
+        {/* Reporter Studio & News Card Studio */}
         <Route path="/reporter" element={<ReporterDashboardPage />} />
+        <Route path="/reporter/dashboard" element={<ReporterDashboardPage />} />
+        <Route path="/editor/new" element={<ArticleEditorPage />} />
+        <Route path="/editor/:id" element={<ArticleEditorPage />} />
         <Route path="/reporter/editor" element={<ArticleEditorPage />} />
         <Route path="/reporter/editor/:id" element={<ArticleEditorPage />} />
 
-        {/* Editor Command Desk */}
+        {/* Editor Command Desk & Verification */}
         <Route path="/editor" element={<EditorQueuePage />} />
+        <Route path="/editor/queue" element={<EditorQueuePage />} />
 
-        {/* Admin Management */}
+        {/* Admin Governance */}
         <Route path="/admin/users" element={<AdminUsersPage />} />
 
         {/* Catch-all redirect to Home */}

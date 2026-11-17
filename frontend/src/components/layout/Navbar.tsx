@@ -22,6 +22,7 @@ import {
   MapPin,
   Menu,
   X,
+  Sparkles,
 } from 'lucide-react';
 
 export const Navbar: React.FC = () => {
@@ -101,24 +102,24 @@ export const Navbar: React.FC = () => {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-gray-200 bg-white/95 backdrop-blur-md shadow-xs">
+    <header className="sticky top-0 z-50 w-full border-b border-white/10 bg-[#070D24]/90 backdrop-blur-xl shadow-2xl text-slate-100">
       {/* Top Bar: Breaking News Ticker */}
       {breakingArticles.length > 0 && (
-        <div className="bg-red-700 text-white text-xs py-1.5 px-4 overflow-hidden">
+        <div className="bg-gradient-to-r from-red-950/90 via-red-900/80 to-[#070D24] text-white text-xs py-1.5 px-4 border-b border-red-500/30 overflow-hidden">
           <div className="container mx-auto flex items-center gap-3">
-            <span className="flex items-center gap-1 font-bold uppercase tracking-wider bg-red-900 px-2 py-0.5 rounded text-[11px] shrink-0 animate-pulse">
+            <span className="flex items-center gap-1 font-black uppercase tracking-wider bg-red-600 px-2.5 py-0.5 rounded-full text-[11px] shrink-0 shadow-sm animate-pulse">
               <Flame className="h-3.5 w-3.5 text-yellow-300" />
-              BREAKING NEWS
+              BREAKING
             </span>
             <div className="flex-1 overflow-x-auto whitespace-nowrap scrollbar-none flex items-center gap-6">
               {breakingArticles.map((art) => (
                 <Link
                   key={art.id}
                   to={`/article/${art.slug}`}
-                  className="hover:underline flex items-center gap-2 text-white/90 hover:text-white"
+                  className="hover:underline flex items-center gap-2 text-slate-200 hover:text-white transition-colors"
                 >
-                  <span className="text-yellow-300 font-medium">[{art.localityName}]</span>
-                  <span>{art.title}</span>
+                  <span className="text-[#F3C74A] font-bold">[{art.localityName}]</span>
+                  <span className="font-telugu">{art.title}</span>
                 </Link>
               ))}
             </div>
@@ -127,32 +128,44 @@ export const Navbar: React.FC = () => {
       )}
 
       {/* Main Header */}
-      <div className="container mx-auto px-4 py-3">
-        <div className="flex items-center justify-between gap-4">
-          {/* Brand Logo alone */}
-          <Link to="/" className="flex items-center shrink-0 group">
+      <div className="container mx-auto px-4 py-2.5">
+        <div className="flex items-center justify-between gap-3">
+          {/* Brand Logo & Title */}
+          <Link to="/" className="flex items-center gap-3 shrink-0 group">
             <img
               src="/btvlogo.png"
-              alt="BTVNews"
-              className="h-12 sm:h-14 md:h-16 w-auto object-contain transition-transform group-hover:scale-105"
+              alt="BTV News"
+              onError={(e) => {
+                (e.currentTarget as HTMLImageElement).src = '/assets/btv-logo.png';
+              }}
+              className="h-11 sm:h-12 w-auto object-contain transition-transform group-hover:scale-105 drop-shadow-[0_2px_8px_rgba(227,27,35,0.4)]"
             />
+            <div className="hidden sm:flex flex-col leading-none">
+              <span className="text-base font-black tracking-wider text-white group-hover:text-red-400 transition-colors">
+                BTV MEDIA
+              </span>
+              <span className="text-[10px] font-bold tracking-widest text-[#F3C74A]">
+                NEWS SYSTEM
+              </span>
+            </div>
           </Link>
 
           {/* Search & Locality Dropdown (Desktop) */}
-          <div className="hidden lg:flex items-center gap-3 flex-1 max-w-xl mx-4">
+          <div className="hidden lg:flex items-center gap-2.5 flex-1 max-w-xl mx-2">
             {/* Locality Selector */}
             <div className="relative w-56 shrink-0">
-              <MapPin className="absolute left-2.5 top-2.5 h-4 w-4 text-red-600 pointer-events-none" />
+              <MapPin className="absolute left-2.5 top-2.5 h-4 w-4 text-red-500 pointer-events-none" />
               <select
                 value={selectedLocality}
                 onChange={handleLocalityChange}
-                className="w-full h-9 pl-8 pr-7 text-xs font-medium rounded-md border border-gray-300 bg-gray-50/50 hover:bg-gray-100 transition-colors focus:ring-1 focus:ring-red-500 focus:outline-none appearance-none"
+                aria-label="Filter news by region or district"
+                className="w-full h-9 pl-8 pr-7 text-xs font-medium rounded-lg border border-white/15 bg-slate-900/80 text-slate-200 hover:bg-slate-800 transition-colors focus:ring-1 focus:ring-red-500 focus:outline-none appearance-none"
               >
-                <option value="">All Regions (అన్ని ప్రాంతాలు)</option>
+                <option value="" className="bg-[#0B132B] text-white">All Regions (అన్ని ప్రాంతాలు)</option>
                 {Object.entries(groupedLocalities).map(([state, locs]) => (
-                  <optgroup key={state} label={getStateDisplayName(state)}>
+                  <optgroup key={state} label={getStateDisplayName(state)} className="bg-[#0B132B] text-[#F3C74A] font-bold">
                     {locs.map((loc) => (
-                      <option key={loc.id} value={loc.slug}>
+                      <option key={loc.id} value={loc.slug} className="bg-[#0B132B] text-white">
                         {loc.name} {loc.nameTe ? `(${loc.nameTe})` : ''}
                       </option>
                     ))}
@@ -167,12 +180,12 @@ export const Navbar: React.FC = () => {
                 type="text"
                 placeholder="Search news in English or Telugu..."
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="h-9 pr-9 text-xs bg-gray-50/50 focus:bg-white"
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchQuery(e.target.value)}
+                className="h-9 pr-9 text-xs bg-slate-900/80 border-white/15 text-white placeholder-slate-400 focus:border-red-500 focus:ring-1 focus:ring-red-500 rounded-lg"
               />
               <button
                 type="submit"
-                className="absolute right-2 top-2 text-gray-400 hover:text-red-600 transition-colors"
+                className="absolute right-2.5 top-2.5 text-slate-400 hover:text-[#F3C74A] transition-colors"
                 title="Search"
               >
                 <Search className="h-4 w-4" />
@@ -180,45 +193,57 @@ export const Navbar: React.FC = () => {
             </form>
           </div>
 
-          {/* User & Portal Actions */}
+          {/* User & Direct Management Consoles */}
           <div className="hidden md:flex items-center gap-2">
             {isAuthenticated && user ? (
               <div className="flex items-center gap-2">
-                {/* Admin Console Link */}
+                {/* 1. ADMIN USER MANAGEMENT CONSOLE (Prominent Button) */}
                 {user.role === 'ROLE_ADMIN' && (
                   <Link to="/admin/users">
-                    <Button variant="outline" size="sm" className="gap-1.5 text-xs border-purple-200 text-purple-700 hover:bg-purple-50">
-                      <Shield className="h-3.5 w-3.5 text-purple-600" />
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="gap-1.5 text-xs font-bold border-purple-500/40 bg-purple-950/60 hover:bg-purple-900/80 text-purple-200 shadow-sm transition-all hover:scale-102"
+                    >
+                      <Shield className="h-3.5 w-3.5 text-purple-400" />
                       <span>Admin Console</span>
                     </Button>
                   </Link>
                 )}
 
-                {/* Editor Desk Link */}
+                {/* 2. ARTICLE APPROVAL CONSOLE / EDITOR DESK (Prominent Button) */}
                 {(user.role === 'ROLE_EDITOR' || user.role === 'ROLE_ADMIN') && (
                   <Link to="/editor">
-                    <Button variant="outline" size="sm" className="gap-1.5 text-xs border-blue-200 text-blue-700 hover:bg-blue-50">
-                      <CheckSquare className="h-3.5 w-3.5 text-blue-600" />
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="gap-1.5 text-xs font-bold border-blue-500/40 bg-blue-950/60 hover:bg-blue-900/80 text-blue-200 shadow-sm transition-all hover:scale-102"
+                    >
+                      <CheckSquare className="h-3.5 w-3.5 text-blue-400" />
                       <span>Editor Desk</span>
                     </Button>
                   </Link>
                 )}
 
-                {/* Reporter Studio Link */}
+                {/* 3. REPORTER STUDIO & CARD STUDIO (Prominent Button) */}
                 {(user.role === 'ROLE_REPORTER' || user.role === 'ROLE_ADMIN') && (
                   <Link to="/reporter">
-                    <Button variant="outline" size="sm" className="gap-1.5 text-xs border-red-200 text-red-700 hover:bg-red-50">
-                      <PenTool className="h-3.5 w-3.5 text-red-600" />
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="gap-1.5 text-xs font-bold border-red-500/40 bg-red-950/60 hover:bg-red-900/80 text-red-200 shadow-sm transition-all hover:scale-102"
+                    >
+                      <PenTool className="h-3.5 w-3.5 text-red-400" />
                       <span>Reporter Studio</span>
                     </Button>
                   </Link>
                 )}
 
-                {/* User Info & Logout */}
-                <div className="flex items-center gap-2 pl-2 border-l border-gray-200">
+                {/* User Info Badge & Logout */}
+                <div className="flex items-center gap-2.5 pl-2.5 border-l border-white/15">
                   <div className="text-right">
-                    <p className="text-xs font-semibold text-gray-800 leading-tight">{user.fullName}</p>
-                    <span className="text-[10px] text-gray-500 font-medium">
+                    <p className="text-xs font-bold text-white leading-tight">{user.fullName}</p>
+                    <span className="text-[10px] text-[#F3C74A] font-medium tracking-wide">
                       {formatRoleLabel(user.role)}
                     </span>
                   </div>
@@ -227,7 +252,7 @@ export const Navbar: React.FC = () => {
                     size="icon"
                     onClick={handleLogout}
                     title="Sign Out"
-                    className="h-8 w-8 text-gray-500 hover:text-red-600 hover:bg-red-50"
+                    className="h-8 w-8 text-slate-300 hover:text-red-400 hover:bg-white/10 rounded-lg transition-colors"
                   >
                     <LogOut className="h-4 w-4" />
                   </Button>
@@ -236,12 +261,19 @@ export const Navbar: React.FC = () => {
             ) : (
               <div className="flex items-center gap-2">
                 <Link to="/login">
-                  <Button variant="ghost" size="sm" className="text-xs text-gray-700 hover:text-red-600">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-xs text-slate-200 hover:text-white hover:bg-white/10 border border-white/10"
+                  >
                     Sign In
                   </Button>
                 </Link>
                 <Link to="/register">
-                  <Button size="sm" className="gap-1.5 text-xs bg-red-600 hover:bg-red-700 text-white">
+                  <Button
+                    size="sm"
+                    className="gap-1.5 text-xs bg-red-600 hover:bg-red-500 text-white shadow-md shadow-red-900/50 font-bold"
+                  >
                     <UserIcon className="h-3.5 w-3.5" />
                     <span>Register</span>
                   </Button>
@@ -256,7 +288,7 @@ export const Navbar: React.FC = () => {
               variant="ghost"
               size="icon"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="h-9 w-9 text-gray-700"
+              className="h-9 w-9 text-slate-200 hover:bg-white/10"
             >
               {isMobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </Button>
@@ -265,20 +297,21 @@ export const Navbar: React.FC = () => {
 
         {/* Mobile Expanded Menu */}
         {isMobileMenuOpen && (
-          <div className="md:hidden mt-3 pt-3 border-t border-gray-200 space-y-3 pb-2 animate-in fade-in-0">
+          <div className="md:hidden mt-3 pt-3 border-t border-white/10 space-y-3 pb-3 animate-in fade-in-0">
             {/* Mobile Locality */}
             <div>
-              <label className="text-[11px] font-semibold text-gray-500">Select Locality:</label>
+              <label className="text-[11px] font-semibold text-slate-400">Select Locality / District:</label>
               <select
                 value={selectedLocality}
                 onChange={handleLocalityChange}
-                className="w-full mt-1 h-9 px-3 text-xs rounded-md border border-gray-300 bg-white"
+                aria-label="Filter news by region or district (mobile)"
+                className="w-full mt-1 h-9 px-3 text-xs rounded-lg border border-white/15 bg-slate-900 text-white"
               >
                 <option value="">All Regions (అన్ని ప్రాంతాలు)</option>
                 {Object.entries(groupedLocalities).map(([state, locs]) => (
-                  <optgroup key={state} label={getStateDisplayName(state)}>
+                  <optgroup key={state} label={getStateDisplayName(state)} className="bg-[#0B132B] text-[#F3C74A] font-bold">
                     {locs.map((loc) => (
-                      <option key={loc.id} value={loc.slug}>
+                      <option key={loc.id} value={loc.slug} className="bg-[#0B132B] text-white">
                         {loc.name} {loc.nameTe ? `(${loc.nameTe})` : ''}
                       </option>
                     ))}
@@ -293,45 +326,55 @@ export const Navbar: React.FC = () => {
                 type="text"
                 placeholder="Search news..."
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="h-9 pr-9 text-xs"
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchQuery(e.target.value)}
+                className="h-9 pr-9 text-xs bg-slate-900 border-white/15 text-white"
               />
-              <button type="submit" className="absolute right-2 top-2 text-gray-400 hover:text-red-600">
+              <button type="submit" className="absolute right-2.5 top-2.5 text-slate-400 hover:text-red-400">
                 <Search className="h-4 w-4" />
               </button>
             </form>
 
-            {/* Mobile User Actions */}
+            {/* Mobile User Actions & Consoles */}
             <div className="pt-2 flex flex-col gap-2">
               {isAuthenticated && user ? (
                 <>
-                  <div className="flex items-center justify-between p-2 bg-gray-50 rounded-lg">
+                  <div className="flex items-center justify-between p-2.5 bg-white/5 border border-white/10 rounded-xl">
                     <div>
-                      <p className="text-xs font-bold text-gray-800">{user.fullName}</p>
-                      <p className="text-[11px] text-gray-500">{user.email} • {formatRoleLabel(user.role)}</p>
+                      <p className="text-xs font-bold text-white">{user.fullName}</p>
+                      <p className="text-[11px] text-[#F3C74A]">{formatRoleLabel(user.role)} • {user.email}</p>
                     </div>
-                    <Button variant="ghost" size="sm" onClick={handleLogout} className="text-red-600 text-xs">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={handleLogout}
+                      className="text-red-400 hover:text-red-300 text-xs hover:bg-red-950/40"
+                    >
                       Sign Out
                     </Button>
                   </div>
+
+                  {/* Direct Consoles on Mobile */}
                   {user.role === 'ROLE_ADMIN' && (
                     <Link to="/admin/users" onClick={() => setIsMobileMenuOpen(false)}>
-                      <Button variant="outline" className="w-full text-xs text-purple-700 border-purple-200">
-                        Admin Console
+                      <Button className="w-full text-xs font-bold text-purple-200 bg-purple-950/80 border border-purple-500/40 gap-2">
+                        <Shield className="h-4 w-4 text-purple-400" />
+                        Admin Console (User Management)
                       </Button>
                     </Link>
                   )}
                   {(user.role === 'ROLE_EDITOR' || user.role === 'ROLE_ADMIN') && (
                     <Link to="/editor" onClick={() => setIsMobileMenuOpen(false)}>
-                      <Button variant="outline" className="w-full text-xs text-blue-700 border-blue-200">
-                        Editor Desk
+                      <Button className="w-full text-xs font-bold text-blue-200 bg-blue-950/80 border border-blue-500/40 gap-2">
+                        <CheckSquare className="h-4 w-4 text-blue-400" />
+                        Editor Desk (Article Approvals)
                       </Button>
                     </Link>
                   )}
                   {(user.role === 'ROLE_REPORTER' || user.role === 'ROLE_ADMIN') && (
                     <Link to="/reporter" onClick={() => setIsMobileMenuOpen(false)}>
-                      <Button variant="outline" className="w-full text-xs text-red-700 border-red-200">
-                        Reporter Studio
+                      <Button className="w-full text-xs font-bold text-red-200 bg-red-950/80 border border-red-500/40 gap-2">
+                        <PenTool className="h-4 w-4 text-red-400" />
+                        Reporter Studio (Newsroom & Cards)
                       </Button>
                     </Link>
                   )}
@@ -339,10 +382,14 @@ export const Navbar: React.FC = () => {
               ) : (
                 <div className="flex flex-col gap-2">
                   <Link to="/login" onClick={() => setIsMobileMenuOpen(false)}>
-                    <Button variant="outline" className="w-full text-xs">Sign In</Button>
+                    <Button variant="outline" className="w-full text-xs border-white/20 text-white bg-white/5">
+                      Sign In
+                    </Button>
                   </Link>
                   <Link to="/register" onClick={() => setIsMobileMenuOpen(false)}>
-                    <Button className="w-full text-xs bg-red-600 text-white">Create an Account</Button>
+                    <Button className="w-full text-xs bg-red-600 hover:bg-red-500 text-white font-bold">
+                      Create an Account
+                    </Button>
                   </Link>
                 </div>
               )}
@@ -352,15 +399,15 @@ export const Navbar: React.FC = () => {
       </div>
 
       {/* Category Navigation Bar */}
-      <div className="border-t border-gray-100 bg-gray-50/90 overflow-x-auto scrollbar-none">
-        <div className="container mx-auto px-4 flex items-center gap-1 sm:gap-2 py-1.5 whitespace-nowrap text-xs">
+      <div className="border-t border-white/10 bg-[#050A1C]/90 backdrop-blur-md overflow-x-auto scrollbar-none">
+        <div className="container mx-auto px-4 flex items-center gap-1.5 sm:gap-2 py-1.5 whitespace-nowrap text-xs">
           <button
             type="button"
             onClick={() => handleCategoryClick('')}
-            className={`px-3 py-1 rounded-full transition-all font-medium ${
+            className={`px-3.5 py-1 rounded-full transition-all font-semibold ${
               !selectedCategory
-                ? 'bg-red-600 text-white shadow-xs font-bold'
-                : 'text-gray-700 hover:bg-gray-200'
+                ? 'bg-red-600 text-white shadow-md shadow-red-950/60 font-bold'
+                : 'text-slate-300 hover:bg-white/10 hover:text-white'
             }`}
           >
             All News
@@ -370,10 +417,10 @@ export const Navbar: React.FC = () => {
               key={cat.id}
               type="button"
               onClick={() => handleCategoryClick(cat.slug)}
-              className={`px-3 py-1 rounded-full transition-all font-medium ${
+              className={`px-3.5 py-1 rounded-full transition-all font-semibold ${
                 selectedCategory === cat.slug
-                  ? 'bg-red-600 text-white shadow-xs font-bold'
-                  : 'text-gray-700 hover:bg-gray-200'
+                  ? 'bg-red-600 text-white shadow-md shadow-red-950/60 font-bold'
+                  : 'text-slate-300 hover:bg-white/10 hover:text-white'
               }`}
             >
               {cat.name} <span className="text-[10px] opacity-75 font-telugu">({cat.nameTe})</span>
