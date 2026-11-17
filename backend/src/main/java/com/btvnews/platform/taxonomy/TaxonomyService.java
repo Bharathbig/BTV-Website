@@ -22,7 +22,7 @@ public class TaxonomyService {
     @Transactional(readOnly = true)
     @Cacheable(value = RedisCacheConfig.TAXONOMY_CACHE, key = "'localities'")
     public List<LocalityDto> getAllLocalities() {
-        return localityRepository.findByActiveTrueOrderByNameAsc().stream()
+        return localityRepository.findAllActiveOrdered().stream()
                 .map(loc -> new LocalityDto(
                         loc.getId(),
                         loc.getName(),

@@ -8,12 +8,14 @@ import { Input } from '@/components/ui/input';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Lock, Mail, User as UserIcon, MapPin, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { groupLocalitiesByState, getStateDisplayName } from '@/utils/localityUtils';
 
 export const RegisterPage: React.FC = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const [register, { isLoading }] = useRegisterMutation();
   const { data: localities } = useGetLocalitiesQuery();
+  const groupedLocalities = React.useMemo(() => groupLocalitiesByState(localities), [localities]);
 
   const [fullName, setFullName] = React.useState('');
   const [email, setEmail] = React.useState('');
@@ -121,11 +123,15 @@ export const RegisterPage: React.FC = () => {
                   onChange={(e) => setLocalityId(e.target.value)}
                   className="w-full h-10 pl-9 pr-3 text-sm font-sans rounded-md border border-gray-300 bg-white hover:bg-gray-50 focus:ring-1 focus:ring-red-500 focus:outline-none"
                 >
-                  <option value="">Select your local area</option>
-                  {localities?.map((loc) => (
-                    <option key={loc.id} value={loc.id}>
-                      {loc.name} - {loc.nameTe} ({loc.district})
-                    </option>
+                  <option value="">Select your local district or area</option>
+                  {Object.entries(groupedLocalities).map(([state, locs]) => (
+                    <optgroup key={state} label={getStateDisplayName(state)}>
+                      {locs.map((loc) => (
+                        <option key={loc.id} value={loc.id}>
+                          {loc.name} {loc.nameTe ? `(${loc.nameTe})` : ''}
+                        </option>
+                      ))}
+                    </optgroup>
                   ))}
                 </select>
               </div>

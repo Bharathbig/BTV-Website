@@ -45,24 +45,61 @@ export const Footer: React.FC = () => {
             </ul>
           </div>
 
-          {/* Localities Covered */}
+          {/* Local Bureaus & Regions */}
           <div>
             <h4 className="text-white font-bold text-sm mb-3 border-b border-gray-800 pb-2">
-              Local Bureaus
+              Regions & Bureaus
             </h4>
-            <ul className="space-y-1.5 text-xs">
-              {localities?.map((loc) => (
-                <li key={loc.id}>
-                  <Link
-                    to={`/?locality=${loc.slug}`}
-                    className="hover:text-red-400 transition-colors flex items-center justify-between"
-                  >
-                    <span>{loc.name}</span>
-                    <span className="text-gray-500 text-[11px] font-telugu">{loc.nameTe}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <div className="space-y-3 text-xs">
+              <div>
+                <Link
+                  to="/?locality=andhra-pradesh"
+                  className="text-red-400 font-semibold hover:underline flex items-center justify-between"
+                >
+                  <span>Andhra Pradesh (26 Districts)</span>
+                  <span className="text-[11px] font-telugu text-gray-400">ఆంధ్రప్రదేశ్</span>
+                </Link>
+                <div className="flex flex-wrap gap-1 mt-1 text-[11px] text-gray-400">
+                  <Link to="/?locality=visakhapatnam" className="hover:text-white">Visakhapatnam</Link>•
+                  <Link to="/?locality=ntr-vijayawada" className="hover:text-white">Vijayawada</Link>•
+                  <Link to="/?locality=guntur" className="hover:text-white">Guntur</Link>•
+                  <Link to="/?locality=tirupati" className="hover:text-white">Tirupati</Link>
+                </div>
+              </div>
+
+              <div>
+                <Link
+                  to="/?locality=telangana"
+                  className="text-red-400 font-semibold hover:underline flex items-center justify-between"
+                >
+                  <span>Telangana (33 Districts)</span>
+                  <span className="text-[11px] font-telugu text-gray-400">తెలంగాణ</span>
+                </Link>
+                <div className="flex flex-wrap gap-1 mt-1 text-[11px] text-gray-400">
+                  <Link to="/?locality=hyderabad" className="hover:text-white">Hyderabad</Link>•
+                  <Link to="/?locality=tg-warangal" className="hover:text-white">Warangal</Link>•
+                  <Link to="/?locality=tg-karimnagar" className="hover:text-white">Karimnagar</Link>•
+                  <Link to="/?locality=tg-khammam" className="hover:text-white">Khammam</Link>
+                </div>
+              </div>
+
+              <div className="pt-1 border-t border-gray-800/60 flex flex-col gap-1.5">
+                <Link
+                  to="/?locality=national"
+                  className="hover:text-red-400 transition-colors flex items-center justify-between"
+                >
+                  <span>National (Other States)</span>
+                  <span className="text-gray-400 text-[11px] font-telugu">జాతీయం</span>
+                </Link>
+                <Link
+                  to="/?locality=international"
+                  className="hover:text-red-400 transition-colors flex items-center justify-between"
+                >
+                  <span>International (Global)</span>
+                  <span className="text-gray-400 text-[11px] font-telugu">అంతర్జాతీయం</span>
+                </Link>
+              </div>
+            </div>
           </div>
 
           {/* Quick Links & Info */}

@@ -18,6 +18,7 @@ import { ImageBlobUploader } from '@/components/editor/ImageBlobUploader';
 import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
+import { groupLocalitiesByState, getStateDisplayName } from '@/utils/localityUtils';
 import {
   Save,
   Send,
@@ -47,6 +48,7 @@ export const ArticleEditorPage: React.FC = () => {
   // Queries & Mutations
   const { data: categories } = useGetCategoriesQuery();
   const { data: localities } = useGetLocalitiesQuery();
+  const groupedLocalities = React.useMemo(() => groupLocalitiesByState(localities), [localities]);
   const { data: existingArticle, isLoading: isLoadingArticle } = useGetReporterArticleByIdQuery(
     articleId!,
     { skip: !isEditing }
@@ -296,11 +298,15 @@ export const ArticleEditorPage: React.FC = () => {
               value={localityId}
               onChange={(e) => setLocalityId(Number(e.target.value))}
             >
-              <option value="">Select Locality</option>
-              {localities?.map((loc) => (
-                <option key={loc.id} value={loc.id}>
-                  {loc.name} ({loc.nameTe})
-                </option>
+              <option value="">Select Locality / Region</option>
+              {Object.entries(groupedLocalities).map(([state, locs]) => (
+                <optgroup key={state} label={getStateDisplayName(state)}>
+                  {locs.map((loc) => (
+                    <option key={loc.id} value={loc.id}>
+                      {loc.name} {loc.nameTe ? `(${loc.nameTe})` : ''}
+                    </option>
+                  ))}
+                </optgroup>
               ))}
             </Select>
           </div>

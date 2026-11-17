@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { useGetPublicArticlesQuery } from '@/store/apiSlice';
+import { useGetPublicArticlesQuery, useGetLocalitiesQuery } from '@/store/apiSlice';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -22,6 +22,9 @@ export const HomePage: React.FC = () => {
   const category = searchParams.get('category') || undefined;
   const q = searchParams.get('q') || undefined;
   const page = parseInt(searchParams.get('page') || '0', 10);
+
+  const { data: localities } = useGetLocalitiesQuery();
+  const currentLocality = localities?.find((l) => l.slug === locality);
 
   const { data, isLoading } = useGetPublicArticlesQuery({
     locality,
@@ -68,7 +71,7 @@ export const HomePage: React.FC = () => {
             <span className="text-xs font-bold text-red-900">Active Filters:</span>
             {locality && (
               <Badge variant="outline" className="bg-white text-xs border-red-300 text-red-800">
-                Locality: {locality}
+                Region: {currentLocality ? `${currentLocality.name} (${currentLocality.nameTe})` : locality}
               </Badge>
             )}
             {category && (

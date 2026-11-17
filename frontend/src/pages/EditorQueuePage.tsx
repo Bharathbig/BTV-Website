@@ -12,6 +12,7 @@ import {
   useGetReporterArticleByIdQuery,
 } from '@/store/apiSlice';
 import { ArticleStatus, ArticleSummaryResponse } from '@/types';
+import { groupLocalitiesByState, getStateDisplayName } from '@/utils/localityUtils';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Select } from '@/components/ui/select';
@@ -67,6 +68,7 @@ export const EditorQueuePage: React.FC = () => {
   const navigate = useNavigate();
   const { user, isAuthenticated } = useSelector((state: RootState) => state.auth);
   const { data: localities } = useGetLocalitiesQuery();
+  const groupedLocalities = React.useMemo(() => groupLocalitiesByState(localities), [localities]);
 
   // Restrict to editors and admins
   if (!isAuthenticated) {
@@ -252,11 +254,15 @@ export const EditorQueuePage: React.FC = () => {
               setPage(0);
             }}
           >
-            <option value="">All Localities</option>
-            {localities?.map((loc) => (
-              <option key={loc.id} value={loc.id}>
-                {loc.name} ({loc.nameTe})
-              </option>
+            <option value="">All Regions (అన్ని ప్రాంతాలు)</option>
+            {Object.entries(groupedLocalities).map(([state, locs]) => (
+              <optgroup key={state} label={getStateDisplayName(state)}>
+                {locs.map((loc) => (
+                  <option key={loc.id} value={loc.id}>
+                    {loc.name} {loc.nameTe ? `(${loc.nameTe})` : ''}
+                  </option>
+                ))}
+              </optgroup>
             ))}
           </Select>
         </div>

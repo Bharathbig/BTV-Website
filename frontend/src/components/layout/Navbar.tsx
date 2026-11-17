@@ -10,6 +10,7 @@ import {
 } from '@/store/apiSlice';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { groupLocalitiesByState, getStateDisplayName } from '@/utils/localityUtils';
 import {
   Flame,
   Search,
@@ -32,6 +33,8 @@ export const Navbar: React.FC = () => {
   const { data: localities } = useGetLocalitiesQuery();
   const { data: categories } = useGetCategoriesQuery();
   const { data: breakingData } = useGetPublicArticlesQuery({ breaking: true, size: 5 });
+
+  const groupedLocalities = React.useMemo(() => groupLocalitiesByState(localities), [localities]);
 
   const [searchQuery, setSearchQuery] = React.useState(searchParams.get('q') || '');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
@@ -145,11 +148,15 @@ export const Navbar: React.FC = () => {
                 onChange={handleLocalityChange}
                 className="w-full h-9 pl-8 pr-7 text-xs font-medium rounded-md border border-gray-300 bg-gray-50/50 hover:bg-gray-100 transition-colors focus:ring-1 focus:ring-red-500 focus:outline-none appearance-none"
               >
-                <option value="">All Localities</option>
-                {localities?.map((loc) => (
-                  <option key={loc.id} value={loc.slug}>
-                    {loc.name} ({loc.nameTe})
-                  </option>
+                <option value="">All Regions (అన్ని ప్రాంతాలు)</option>
+                {Object.entries(groupedLocalities).map(([state, locs]) => (
+                  <optgroup key={state} label={getStateDisplayName(state)}>
+                    {locs.map((loc) => (
+                      <option key={loc.id} value={loc.slug}>
+                        {loc.name} {loc.nameTe ? `(${loc.nameTe})` : ''}
+                      </option>
+                    ))}
+                  </optgroup>
                 ))}
               </select>
             </div>
@@ -267,11 +274,15 @@ export const Navbar: React.FC = () => {
                 onChange={handleLocalityChange}
                 className="w-full mt-1 h-9 px-3 text-xs rounded-md border border-gray-300 bg-white"
               >
-                <option value="">All Localities</option>
-                {localities?.map((loc) => (
-                  <option key={loc.id} value={loc.slug}>
-                    {loc.name} ({loc.nameTe})
-                  </option>
+                <option value="">All Regions (అన్ని ప్రాంతాలు)</option>
+                {Object.entries(groupedLocalities).map(([state, locs]) => (
+                  <optgroup key={state} label={getStateDisplayName(state)}>
+                    {locs.map((loc) => (
+                      <option key={loc.id} value={loc.slug}>
+                        {loc.name} {loc.nameTe ? `(${loc.nameTe})` : ''}
+                      </option>
+                    ))}
+                  </optgroup>
                 ))}
               </select>
             </div>

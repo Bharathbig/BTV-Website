@@ -42,7 +42,7 @@ public class PublicArticleQueryRepository {
         MapSqlParameterSource params = new MapSqlParameterSource();
 
         if (localitySlug != null && !localitySlug.isBlank()) {
-            whereClause.append(" AND l.slug = :localitySlug");
+            whereClause.append(" AND (l.slug = :localitySlug OR LOWER(REPLACE(l.state, ' ', '-')) = LOWER(:localitySlug))");
             params.addValue("localitySlug", localitySlug.trim());
         }
 
