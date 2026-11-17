@@ -10,6 +10,7 @@ import {
 } from '@/store/apiSlice';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { ConfirmModal } from '@/components/ui/ConfirmModal';
 import { groupLocalitiesByState, getStateDisplayName } from '@/utils/localityUtils';
 import {
   Flame,
@@ -39,6 +40,7 @@ export const Navbar: React.FC = () => {
 
   const [searchQuery, setSearchQuery] = React.useState(searchParams.get('q') || '');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
+  const [isLogoutModalOpen, setIsLogoutModalOpen] = React.useState(false);
 
   const selectedLocality = searchParams.get('locality') || '';
   const selectedCategory = searchParams.get('category') || '';
@@ -250,7 +252,7 @@ export const Navbar: React.FC = () => {
                   <Button
                     variant="ghost"
                     size="icon"
-                    onClick={handleLogout}
+                    onClick={() => setIsLogoutModalOpen(true)}
                     title="Sign Out"
                     className="h-8 w-8 text-slate-300 hover:text-red-400 hover:bg-white/10 rounded-lg transition-colors"
                   >
@@ -346,7 +348,10 @@ export const Navbar: React.FC = () => {
                     <Button
                       variant="ghost"
                       size="sm"
-                      onClick={handleLogout}
+                      onClick={() => {
+                        setIsMobileMenuOpen(false);
+                        setIsLogoutModalOpen(true);
+                      }}
                       className="text-red-400 hover:text-red-300 text-xs hover:bg-red-950/40"
                     >
                       Sign Out
@@ -428,6 +433,22 @@ export const Navbar: React.FC = () => {
           ))}
         </div>
       </div>
+
+      {/* Confirmation Modal: Sign Out */}
+      <ConfirmModal
+        isOpen={isLogoutModalOpen}
+        onClose={() => setIsLogoutModalOpen(false)}
+        onConfirm={() => {
+          setIsLogoutModalOpen(false);
+          handleLogout();
+        }}
+        title="Sign Out of BTV Media"
+        description={`Are you sure you want to sign out from your account (${user?.fullName || 'User'})? You will need your password to log back in.`}
+        confirmText="Sign Out"
+        cancelText="Stay Signed In"
+        variant="danger"
+        icon="logout"
+      />
     </header>
   );
 };

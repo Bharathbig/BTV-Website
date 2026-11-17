@@ -19,6 +19,7 @@ import { groupLocalitiesByState, getStateDisplayName } from '@/utils/localityUti
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
+import { ConfirmModal } from '@/components/ui/ConfirmModal';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Table,
@@ -98,6 +99,11 @@ export const EditorQueuePage: React.FC = () => {
   const [isRejectDialogOpen, setIsRejectDialogOpen] = React.useState(false);
   const [feedbackNotes, setFeedbackNotes] = React.useState('');
 
+  // Confirmation Modals State
+  const [isApproveModalOpen, setIsApproveModalOpen] = React.useState(false);
+  const [articleToDelete, setArticleToDelete] = React.useState<{ id: number; title: string } | null>(null);
+  const [breakingToRemove, setBreakingToRemove] = React.useState<{ id: number; title: string } | null>(null);
+
   // API Hooks
   const { data: queueData, isLoading, isFetching, refetch } = useGetEditorQueueQuery({
     status: statusFilter,
@@ -170,6 +176,7 @@ export const EditorQueuePage: React.FC = () => {
         data: { breaking: isBreaking },
       }).unwrap();
       toast.success('Article approved and published live!');
+      setIsApproveModalOpen(false);
       setIsSheetOpen(false);
     } catch (err: unknown) {
       const errorMsg =
@@ -227,19 +234,28 @@ export const EditorQueuePage: React.FC = () => {
     }
   };
 
-  const handleDelete = async (articleId: number) => {
-    if (!window.confirm('Are you sure you want to permanently remove this article?')) {
-      return;
-    }
+  const handleDeleteClick = (article: { id: number; title: string }) => {
+    setArticleToDelete(article);
+  };
+
+  const confirmDeleteArticle = async () => {
+    if (!articleToDelete) return;
     try {
-      await deleteArticle(articleId).unwrap();
-      toast.success('Article removed successfully.');
+      await deleteArticle(articleToDelete.id).unwrap();
+      toast.success('Article permanently deleted.');
+      setArticleToDelete(null);
     } catch (err: unknown) {
       const errorMsg =
         (err as { data?: { detail?: string } })?.data?.detail ||
         'Failed to delete article.';
       toast.error(errorMsg);
     }
+  };
+
+  const confirmRemoveBreaking = async () => {
+    if (!breakingToRemove) return;
+    await handleToggleBreaking(breakingToRemove.id, false);
+    setBreakingToRemove(null);
   };
 
   const renderStatusBadge = (status: ArticleStatus) => {
@@ -412,7 +428,7 @@ export const EditorQueuePage: React.FC = () => {
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
-                              handleToggleBreaking(article.id, false);
+                              setBreakingToRemove({ id: article.id, title: article.title });
                             }}
                             title="Click to remove Breaking News tag"
                             className="flex items-center gap-1 rounded bg-red-950/80 hover:bg-red-900 border border-red-500/60 px-2 py-0.5 text-[10px] font-bold text-yellow-300 transition-colors shadow-sm group cursor-pointer"
@@ -460,7 +476,7 @@ export const EditorQueuePage: React.FC = () => {
                         <Button
                           size="sm"
                           variant="outline"
-                          onClick={() => handleToggleBreaking(article.id, false)}
+                          onClick={() => setBreakingToRemove({ id: article.id, title: article.title })}
                           className="h-7 text-xs border-red-500/40 text-yellow-300 bg-red-950/40 hover:bg-red-900/60 gap-1"
                           title="Remove Breaking News tag from this article"
                         >
@@ -507,7 +523,7 @@ export const EditorQueuePage: React.FC = () => {
                       <Button
                         size="sm"
                         variant="ghost"
-                        onClick={() => handleDelete(article.id)}
+                        onClick={() => handleDeleteClick({ id: article.id, title: article.title })}
                         className="h-7 w-7 p-0 text-slate-400 hover:text-red-400 hover:bg-red-950/40"
                         title="Delete article"
                       >
@@ -709,7 +725,13 @@ export const EditorQueuePage: React.FC = () => {
 
                   {detailedArticle.status === 'PUBLISHED' ? (
                     <Button
-                      onClick={() => handleToggleBreaking(detailedArticle.id, !isBreaking)}
+                      onClick={() => {
+                        if (isBreaking) {
+                          setBreakingToRemove({ id: detailedArticle.id, title: detailedArticle.title });
+                        } else {
+                          handleToggleBreaking(detailedArticle.id, true);
+                        }
+                      }}
                       disabled={isUpdatingBreaking}
                       className={`text-xs font-bold gap-1 shadow-md transition-all ${
                         isBreaking
@@ -722,7 +744,7 @@ export const EditorQueuePage: React.FC = () => {
                     </Button>
                   ) : (
                     <Button
-                      onClick={handleApprove}
+                      onClick={() => setIsApproveModalOpen(true)}
                       disabled={isApproving || isRejecting}
                       className="text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-bold gap-1 shadow-lg shadow-emerald-950/60"
                     >
@@ -782,6 +804,72 @@ export const EditorQueuePage: React.FC = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Confirmation Modal: Approve & Publish */}
+      <ConfirmModal
+        isOpen={isApproveModalOpen}
+        onClose={() => setIsApproveModalOpen(false)}
+        onConfirm={handleApprove}
+        isLoading={isApproving}
+        title="Approve & Publish Article Live"
+        description={
+          <div className="space-y-2">
+            <p>
+              You are approving <strong className="text-white">&quot;{detailedArticle?.title}&quot;</strong> for immediate public distribution in{' '}
+              <strong className="text-[#F3C74A]">{detailedArticle?.localityName}</strong>.
+            </p>
+            <div className={`p-2.5 rounded-xl border text-xs font-semibold ${
+              isBreaking
+                ? 'bg-red-950/40 border-red-500/30 text-yellow-300'
+                : 'bg-emerald-950/40 border-emerald-500/30 text-emerald-300'
+            }`}>
+              {isBreaking
+                ? '🔥 Breaking News: This story will activate the red breaking news ticker on top header and homepage.'
+                : '✓ Standard Publication: Will appear in regional latest stories.'}
+            </div>
+          </div>
+        }
+        confirmText="Yes, Publish Live"
+        cancelText="Cancel"
+        variant="success"
+        icon="publish"
+      />
+
+      {/* Confirmation Modal: Delete Article */}
+      <ConfirmModal
+        isOpen={Boolean(articleToDelete)}
+        onClose={() => setArticleToDelete(null)}
+        onConfirm={confirmDeleteArticle}
+        isLoading={isDeleting}
+        title="Permanently Delete Article"
+        description={
+          <p>
+            Are you sure you want to permanently delete <strong className="text-white">&quot;{articleToDelete?.title}&quot;</strong>? This action cannot be reversed and will remove all editorial review logs and media attachments.
+          </p>
+        }
+        confirmText="Delete Permanently"
+        cancelText="Cancel"
+        variant="danger"
+        icon="trash"
+      />
+
+      {/* Confirmation Modal: Remove Breaking News Tag */}
+      <ConfirmModal
+        isOpen={Boolean(breakingToRemove)}
+        onClose={() => setBreakingToRemove(null)}
+        onConfirm={confirmRemoveBreaking}
+        isLoading={isUpdatingBreaking}
+        title="Remove Breaking News Tag"
+        description={
+          <p>
+            Are you sure you want to remove the Breaking News tag from <strong className="text-white">&quot;{breakingToRemove?.title}&quot;</strong>? The story will remain live in its category and district, but will be removed from the top header ticker.
+          </p>
+        }
+        confirmText="Remove Breaking Tag"
+        cancelText="Keep as Breaking"
+        variant="warning"
+        icon="flame"
+      />
     </div>
   );
 };

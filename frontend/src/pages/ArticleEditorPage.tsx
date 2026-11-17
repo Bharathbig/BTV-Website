@@ -29,6 +29,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
+import { ConfirmModal } from '@/components/ui/ConfirmModal';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Save,
@@ -150,6 +151,10 @@ export const ArticleEditorPage: React.FC = () => {
   // Canvas Ref & State
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
   const [isRenderingCanvas, setIsRenderingCanvas] = React.useState<boolean>(false);
+
+  // Confirmation Modals State
+  const [isSubmitModalOpen, setIsSubmitModalOpen] = React.useState<boolean>(false);
+  const [isPublishModalOpen, setIsPublishModalOpen] = React.useState<boolean>(false);
 
   // Load existing article when editing
   React.useEffect(() => {
@@ -422,7 +427,9 @@ export const ArticleEditorPage: React.FC = () => {
           {/* Submit for Review (Reporters) */}
           <Button
             type="button"
-            onClick={() => handleSave(true, false)}
+            onClick={() => {
+              if (validateForm()) setIsSubmitModalOpen(true);
+            }}
             disabled={isCreating || isUpdating || isSubmitting}
             className="h-9 px-4 rounded-xl bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white text-xs font-bold shadow-lg shadow-red-900/40"
           >
@@ -438,7 +445,9 @@ export const ArticleEditorPage: React.FC = () => {
           {isEditorOrAdmin && (
             <Button
               type="button"
-              onClick={() => handleSave(false, true)}
+              onClick={() => {
+                if (validateForm()) setIsPublishModalOpen(true);
+              }}
               disabled={isCreating || isUpdating || isApproving}
               className="h-9 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 text-white text-xs font-bold shadow-lg shadow-emerald-900/40"
             >
@@ -961,6 +970,64 @@ export const ArticleEditorPage: React.FC = () => {
           </div>
         )}
       </div>
+
+      {/* Confirmation Modal: Submit for Review */}
+      <ConfirmModal
+        isOpen={isSubmitModalOpen}
+        onClose={() => setIsSubmitModalOpen(false)}
+        onConfirm={async () => {
+          setIsSubmitModalOpen(false);
+          await handleSave(true, false);
+        }}
+        isLoading={isSubmitting}
+        title="Submit Article for Editorial Review"
+        description={
+          <div className="space-y-2">
+            <p>
+              Are you sure you want to submit <strong className="text-white">&quot;{title}&quot;</strong> for editorial review?
+            </p>
+            <p className="text-slate-400">
+              The editorial team will verify your story before approving and publishing it to regional readers.
+            </p>
+          </div>
+        }
+        confirmText="Yes, Submit Story"
+        cancelText="Keep Editing"
+        variant="primary"
+        icon="send"
+      />
+
+      {/* Confirmation Modal: Direct Publish */}
+      <ConfirmModal
+        isOpen={isPublishModalOpen}
+        onClose={() => setIsPublishModalOpen(false)}
+        onConfirm={async () => {
+          setIsPublishModalOpen(false);
+          await handleSave(false, true);
+        }}
+        isLoading={isApproving}
+        title="Approve & Publish Story Live"
+        description={
+          <div className="space-y-2">
+            <p>
+              Are you sure you want to publish <strong className="text-white">&quot;{title}&quot;</strong> live immediately?
+            </p>
+            <div className={`p-2.5 rounded-xl border text-xs font-semibold ${
+              isBreaking
+                ? 'bg-red-950/40 border-red-500/30 text-yellow-300'
+                : 'bg-emerald-950/40 border-emerald-500/30 text-emerald-300'
+            }`}>
+              {isBreaking
+                ? '🔥 Breaking News: Story will display on the top breaking news ticker.'
+                : '✓ Standard Live Publication'}
+            </div>
+          </div>
+        }
+        confirmText="Publish Live Now"
+        cancelText="Cancel"
+        variant="success"
+        icon="publish"
+      />
     </div>
   );
 };

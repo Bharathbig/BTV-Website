@@ -11,6 +11,7 @@ import { Role } from '@/types';
 import { Card, CardHeader, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { ConfirmModal } from '@/components/ui/ConfirmModal';
 import {
   Users,
   Shield,
@@ -34,6 +35,12 @@ export const AdminUsersPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = React.useState('');
   const [roleFilter, setRoleFilter] = React.useState<string>('ALL');
   const [statusFilter, setStatusFilter] = React.useState<'ALL' | 'ACTIVE' | 'DEACTIVATED'>('ALL');
+  const [statusModalTarget, setStatusModalTarget] = React.useState<{
+    id: number;
+    fullName: string;
+    email: string;
+    currentActive: boolean;
+  } | null>(null);
 
   // Enforce ADMIN role access
   if (!isAuthenticated || user?.role !== 'ROLE_ADMIN') {
@@ -295,7 +302,14 @@ export const AdminUsersPage: React.FC = () => {
                             size="sm"
                             variant="outline"
                             disabled={isUpdatingStatus || u.id === user?.id}
-                            onClick={() => handleToggleStatus(u.id, true)}
+                            onClick={() =>
+                              setStatusModalTarget({
+                                id: u.id,
+                                fullName: u.fullName,
+                                email: u.email,
+                                currentActive: true,
+                              })
+                            }
                             className="h-7 text-xs border-red-500/40 text-red-300 bg-red-950/40 hover:bg-red-900/60 hover:text-white gap-1"
                             title={u.id === user?.id ? "You cannot deactivate your own account" : "Deactivate account"}
                           >
@@ -307,7 +321,14 @@ export const AdminUsersPage: React.FC = () => {
                             size="sm"
                             variant="outline"
                             disabled={isUpdatingStatus}
-                            onClick={() => handleToggleStatus(u.id, false)}
+                            onClick={() =>
+                              setStatusModalTarget({
+                                id: u.id,
+                                fullName: u.fullName,
+                                email: u.email,
+                                currentActive: false,
+                              })
+                            }
                             className="h-7 text-xs border-emerald-500/40 text-emerald-300 bg-emerald-950/40 hover:bg-emerald-900/60 hover:text-white gap-1"
                             title="Activate account"
                           >
@@ -327,6 +348,44 @@ export const AdminUsersPage: React.FC = () => {
           )}
         </CardContent>
       </Card>
+
+      {/* Confirmation Modal: User Status Change */}
+      <ConfirmModal
+        isOpen={Boolean(statusModalTarget)}
+        onClose={() => setStatusModalTarget(null)}
+        onConfirm={async () => {
+          if (!statusModalTarget) return;
+          await handleToggleStatus(statusModalTarget.id, statusModalTarget.currentActive);
+          setStatusModalTarget(null);
+        }}
+        isLoading={isUpdatingStatus}
+        title={statusModalTarget?.currentActive ? 'Deactivate User Account' : 'Activate User Account'}
+        description={
+          statusModalTarget?.currentActive ? (
+            <div className="space-y-1.5">
+              <p>
+                Are you sure you want to deactivate the account of <strong className="text-white">{statusModalTarget.fullName}</strong> ({statusModalTarget.email})?
+              </p>
+              <p className="text-red-400 text-[11px]">
+                This user will be immediately logged out and unable to access editorial or reporter dashboards.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-1.5">
+              <p>
+                Restore full access for <strong className="text-white">{statusModalTarget?.fullName}</strong> ({statusModalTarget?.email})?
+              </p>
+              <p className="text-emerald-400 text-[11px]">
+                The user will be able to log in and resume their role.
+              </p>
+            </div>
+          )
+        }
+        confirmText={statusModalTarget?.currentActive ? 'Deactivate Account' : 'Activate Account'}
+        cancelText="Cancel"
+        variant={statusModalTarget?.currentActive ? 'danger' : 'success'}
+        icon={statusModalTarget?.currentActive ? 'warning' : 'check'}
+      />
     </div>
   );
 };
