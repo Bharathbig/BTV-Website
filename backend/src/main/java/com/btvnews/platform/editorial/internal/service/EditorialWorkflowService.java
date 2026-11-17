@@ -488,6 +488,42 @@ public class EditorialWorkflowService {
         articleRepository.delete(article);
     }
 
+    @Transactional
+    public ArticleDetailResponse updateBreakingStatus(Long articleId, Long editorId, boolean breaking) {
+        Article article = articleRepository.findById(articleId)
+                .orElseThrow(() -> new ResourceNotFoundException("Article not found: " + articleId));
+
+        article.setBreaking(breaking);
+        Article saved = articleRepository.save(article);
+
+        String action = breaking ? "SET_BREAKING" : "REMOVE_BREAKING";
+        String comment = breaking ? "Marked as BREAKING news" : "Removed breaking news tag";
+
+        ArticleWorkflowLog log = new ArticleWorkflowLog(
+                saved.getId(),
+                editorId,
+                saved.getStatus().name(),
+                saved.getStatus().name(),
+                action,
+                comment
+        );
+        workflowLogRepository.save(log);
+
+        if (saved.getStatus() == ArticleStatus.PUBLISHED) {
+            eventPublisher.publishEvent(new ArticlePublishedEvent(
+                    saved.getId(),
+                    saved.getSlug(),
+                    saved.getLocality().getId(),
+                    saved.getCategory().getId(),
+                    saved.getAuthor().getId(),
+                    saved.getPublishedAt()
+            ));
+        }
+
+        List<WorkflowLogDto> logs = getWorkflowLogDtos(saved.getId());
+        return ArticleDetailResponse.fromEntity(saved, logs);
+    }
+
     private List<WorkflowLogDto> getWorkflowLogDtos(Long articleId) {
         return workflowLogRepository.findByArticleIdOrderByCreatedAtDesc(articleId)
                 .stream()

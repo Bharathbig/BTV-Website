@@ -10,6 +10,7 @@ import {
   useArchiveArticleMutation,
   useUnarchiveArticleMutation,
   useDeleteArticleMutation,
+  useUpdateArticleBreakingMutation,
   useGetLocalitiesQuery,
   useGetReporterArticleByIdQuery,
 } from '@/store/apiSlice';
@@ -116,10 +117,28 @@ export const EditorQueuePage: React.FC = () => {
   const [archiveArticle, { isLoading: isArchiving }] = useArchiveArticleMutation();
   const [unarchiveArticle, { isLoading: isUnarchiving }] = useUnarchiveArticleMutation();
   const [deleteArticle, { isLoading: isDeleting }] = useDeleteArticleMutation();
+  const [updateArticleBreaking, { isLoading: isUpdatingBreaking }] = useUpdateArticleBreakingMutation();
 
   const articles = queueData?.content || [];
   const totalPages = queueData?.totalPages || 0;
   const totalElements = queueData?.totalElements || 0;
+
+  const handleToggleBreaking = async (articleId: number, newBreaking: boolean) => {
+    try {
+      await updateArticleBreaking({ id: articleId, breaking: newBreaking }).unwrap();
+      setIsBreaking(newBreaking);
+      toast.success(
+        newBreaking
+          ? 'Article marked as BREAKING NEWS. Ticker updated!'
+          : 'Breaking news tag removed successfully.'
+      );
+    } catch (err: unknown) {
+      const errorMsg =
+        (err as { data?: { detail?: string } })?.data?.detail ||
+        'Failed to update breaking news status.';
+      toast.error(errorMsg);
+    }
+  };
 
   const handleInspect = (article: ArticleSummaryResponse) => {
     setSelectedArticleId(article.id);
@@ -389,10 +408,19 @@ export const EditorQueuePage: React.FC = () => {
                           {article.categoryName}
                         </Badge>
                         {article.breaking && (
-                          <span className="flex items-center gap-1 rounded bg-amber-500/20 border border-amber-500/40 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">
-                            <Flame className="h-3 w-3 fill-amber-300" />
-                            Breaking
-                          </span>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleToggleBreaking(article.id, false);
+                            }}
+                            title="Click to remove Breaking News tag"
+                            className="flex items-center gap-1 rounded bg-red-950/80 hover:bg-red-900 border border-red-500/60 px-2 py-0.5 text-[10px] font-bold text-yellow-300 transition-colors shadow-sm group cursor-pointer"
+                          >
+                            <Flame className="h-3 w-3 fill-yellow-300 animate-pulse" />
+                            <span>Breaking</span>
+                            <span className="text-red-400 group-hover:text-white text-[9px] ml-0.5">✕</span>
+                          </button>
                         )}
                       </div>
                       <p className="font-bold text-white text-xs line-clamp-1 font-telugu">
@@ -428,6 +456,30 @@ export const EditorQueuePage: React.FC = () => {
                         <Eye className="h-3.5 w-3.5" />
                         Inspect
                       </Button>
+                      {article.status === 'PUBLISHED' && article.breaking && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleToggleBreaking(article.id, false)}
+                          className="h-7 text-xs border-red-500/40 text-yellow-300 bg-red-950/40 hover:bg-red-900/60 gap-1"
+                          title="Remove Breaking News tag from this article"
+                        >
+                          <Flame className="h-3 w-3 fill-yellow-300" />
+                          <span>Remove Breaking</span>
+                        </Button>
+                      )}
+                      {article.status === 'PUBLISHED' && !article.breaking && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleToggleBreaking(article.id, true)}
+                          className="h-7 text-xs border-amber-500/30 text-amber-300 bg-amber-950/30 hover:bg-amber-900/50 gap-1"
+                          title="Make this article Breaking News"
+                        >
+                          <Flame className="h-3 w-3 text-amber-400" />
+                          <span>+ Breaking</span>
+                        </Button>
+                      )}
                       {article.status === 'PUBLISHED' && (
                         <Button
                           size="sm"
@@ -602,16 +654,31 @@ export const EditorQueuePage: React.FC = () => {
               {/* Action Controls Footer */}
               <div className="pt-6 border-t border-white/10 space-y-4">
                 <div className="flex items-center justify-between p-3 rounded-xl bg-red-950/30 border border-red-500/30">
-                  <div className="flex items-center gap-2">
-                    <Flame className="h-4 w-4 text-red-500" />
-                    <label htmlFor="breaking-toggle" className="text-xs font-bold text-red-300 cursor-pointer">
-                      Publish as Breaking News
-                    </label>
+                  <div className="flex items-center gap-2.5">
+                    <Flame className={`h-4 w-4 ${isBreaking ? 'text-red-500 fill-red-500' : 'text-slate-400'}`} />
+                    <div>
+                      <label htmlFor="breaking-toggle" className="text-xs font-bold text-red-300 cursor-pointer block">
+                        {detailedArticle.status === 'PUBLISHED'
+                          ? (isBreaking ? 'Breaking News Tag (ACTIVE)' : 'Breaking News Tag (OFF)')
+                          : 'Publish as Breaking News'}
+                      </label>
+                      <span className="text-[11px] text-slate-400 block">
+                        {detailedArticle.status === 'PUBLISHED'
+                          ? (isBreaking ? 'Appears in breaking news ticker and top banner' : 'Standard regional article')
+                          : 'Will trigger breaking news ticker and banner when published'}
+                      </span>
+                    </div>
                   </div>
                   <Switch
                     id="breaking-toggle"
                     checked={isBreaking}
-                    onCheckedChange={setIsBreaking}
+                    disabled={isUpdatingBreaking}
+                    onCheckedChange={(checked) => {
+                      setIsBreaking(checked);
+                      if (detailedArticle.status === 'PUBLISHED') {
+                        handleToggleBreaking(detailedArticle.id, checked);
+                      }
+                    }}
                   />
                 </div>
 
@@ -628,28 +695,45 @@ export const EditorQueuePage: React.FC = () => {
                     </Button>
                   )}
 
-                  <Button
-                    variant="outline"
-                    onClick={handleOpenRejectDialog}
-                    disabled={isRejecting || isApproving}
-                    className="text-xs border-amber-500/40 text-amber-300 bg-amber-950/40 hover:bg-amber-900/60"
-                  >
-                    <XCircle className="h-3.5 w-3.5 mr-1" />
-                    Request Revisions
-                  </Button>
+                  {detailedArticle.status !== 'PUBLISHED' && (
+                    <Button
+                      variant="outline"
+                      onClick={handleOpenRejectDialog}
+                      disabled={isRejecting || isApproving}
+                      className="text-xs border-amber-500/40 text-amber-300 bg-amber-950/40 hover:bg-amber-900/60"
+                    >
+                      <XCircle className="h-3.5 w-3.5 mr-1" />
+                      Request Revisions
+                    </Button>
+                  )}
 
-                  <Button
-                    onClick={handleApprove}
-                    disabled={isApproving || isRejecting}
-                    className="text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-bold gap-1 shadow-lg shadow-emerald-950/60"
-                  >
-                    {isApproving ? (
-                      <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" />
-                    ) : (
-                      <CheckCircle2 className="h-3.5 w-3.5 mr-1" />
-                    )}
-                    Approve & Publish Live
-                  </Button>
+                  {detailedArticle.status === 'PUBLISHED' ? (
+                    <Button
+                      onClick={() => handleToggleBreaking(detailedArticle.id, !isBreaking)}
+                      disabled={isUpdatingBreaking}
+                      className={`text-xs font-bold gap-1 shadow-md transition-all ${
+                        isBreaking
+                          ? 'bg-red-600 hover:bg-red-700 text-white'
+                          : 'bg-amber-600 hover:bg-amber-500 text-white'
+                      }`}
+                    >
+                      <Flame className={`h-3.5 w-3.5 ${isBreaking ? 'fill-yellow-300' : ''}`} />
+                      <span>{isBreaking ? 'Remove Breaking News Tag' : 'Promote to Breaking News'}</span>
+                    </Button>
+                  ) : (
+                    <Button
+                      onClick={handleApprove}
+                      disabled={isApproving || isRejecting}
+                      className="text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-bold gap-1 shadow-lg shadow-emerald-950/60"
+                    >
+                      {isApproving ? (
+                        <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" />
+                      ) : (
+                        <CheckCircle2 className="h-3.5 w-3.5 mr-1" />
+                      )}
+                      Approve & Publish Live
+                    </Button>
+                  )}
                 </div>
               </div>
             </div>

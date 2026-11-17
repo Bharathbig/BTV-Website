@@ -269,6 +269,18 @@ export const apiSlice = createApi({
       }),
       invalidatesTags: ['EditorQueue', 'ReporterArticle', 'Article'],
     }),
+
+    updateArticleBreaking: builder.mutation<
+      ArticleDetailResponse,
+      { id: number; breaking: boolean }
+    >({
+      query: ({ id, breaking }) => ({
+        url: `/api/v1/editor/articles/${id}/breaking?breaking=${breaking}`,
+        method: 'PATCH',
+        body: { breaking },
+      }),
+      invalidatesTags: ['EditorQueue', 'ReporterArticle', 'Article'],
+    }),
   }),
 });
 
@@ -296,4 +308,5 @@ export const {
   useArchiveArticleMutation,
   useUnarchiveArticleMutation,
   useDeleteArticleMutation,
+  useUpdateArticleBreakingMutation,
 } = apiSlice;

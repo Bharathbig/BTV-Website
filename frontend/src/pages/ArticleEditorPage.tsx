@@ -7,6 +7,7 @@ import {
   useUpdateArticleMutation,
   useSubmitArticleMutation,
   useApproveArticleMutation,
+  useUpdateArticleBreakingMutation,
   useUploadImageMutation,
   useGetReporterArticleByIdQuery,
   useGetCategoriesQuery,
@@ -27,6 +28,7 @@ import { ImageBlobUploader } from '@/components/editor/ImageBlobUploader';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Save,
@@ -87,6 +89,7 @@ export const ArticleEditorPage: React.FC = () => {
   const [updateArticle, { isLoading: isUpdating }] = useUpdateArticleMutation();
   const [submitArticle, { isLoading: isSubmitting }] = useSubmitArticleMutation();
   const [approveArticle, { isLoading: isApproving }] = useApproveArticleMutation();
+  const [updateArticleBreaking, { isLoading: isUpdatingBreaking }] = useUpdateArticleBreakingMutation();
 
   // Core Article Form State
   const [typingMode, setTypingMode] = React.useState<TypingMode>('te');
@@ -99,6 +102,22 @@ export const ArticleEditorPage: React.FC = () => {
   const [categoryId, setCategoryId] = React.useState<number | ''>('');
   const [localityId, setLocalityId] = React.useState<number | ''>('');
   const [isBreaking, setIsBreaking] = React.useState<boolean>(false);
+
+  const handleToggleBreaking = async (checked: boolean) => {
+    setIsBreaking(checked);
+    if (isEditing && articleId && existingArticle?.status === 'PUBLISHED') {
+      try {
+        await updateArticleBreaking({ id: articleId, breaking: checked }).unwrap();
+        toast.success(
+          checked
+            ? 'Article marked as BREAKING NEWS. Ticker updated!'
+            : 'Breaking news tag removed successfully.'
+        );
+      } catch (err: unknown) {
+        toast.error('Failed to update breaking status.');
+      }
+    }
+  };
 
   // 9:16 Card Studio Typography & Layout Controls
   const [titleSize, setTitleSize] = React.useState<number>(56);
@@ -580,6 +599,28 @@ export const ArticleEditorPage: React.FC = () => {
                     <option value="en" className="bg-[#0B132B] text-white">English</option>
                   </select>
                 </div>
+
+                {/* Breaking News Tag Switch (Editors / Admins) */}
+                {isEditorOrAdmin && (
+                  <div className="pt-3 border-t border-white/10 flex items-center justify-between col-span-1 sm:col-span-3 bg-red-950/20 p-3 rounded-xl border border-red-500/20">
+                    <div className="flex items-center gap-2">
+                      <Flame className={`h-4 w-4 ${isBreaking ? 'text-red-500 fill-red-500 animate-pulse' : 'text-slate-400'}`} />
+                      <div>
+                        <span className="text-xs font-bold text-red-200 block">Breaking News Tag</span>
+                        <span className="text-[11px] text-slate-400 block">
+                          {isBreaking
+                            ? 'Active: Appears with glowing BREAKING tag in top ticker and featured feeds'
+                            : 'Standard article (no breaking news tag)'}
+                        </span>
+                      </div>
+                    </div>
+                    <Switch
+                      checked={isBreaking}
+                      disabled={isUpdatingBreaking}
+                      onCheckedChange={handleToggleBreaking}
+                    />
+                  </div>
+                )}
               </div>
             </div>
 

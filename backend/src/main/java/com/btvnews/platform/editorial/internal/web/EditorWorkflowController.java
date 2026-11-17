@@ -92,6 +92,20 @@ public class EditorWorkflowController {
         return ResponseEntity.ok(response);
     }
 
+    @PatchMapping("/articles/{id}/breaking")
+    public ResponseEntity<ArticleDetailResponse> updateBreaking(
+            @PathVariable Long id,
+            @RequestParam(name = "breaking", required = false) Boolean breakingParam,
+            @RequestBody(required = false) ApproveArticleRequest request,
+            Authentication authentication) {
+        Long editorId = resolveUserId(authentication);
+        boolean isBreaking = breakingParam != null
+                ? breakingParam
+                : (request != null && request.breaking());
+        ArticleDetailResponse response = editorialWorkflowService.updateBreakingStatus(id, editorId, isBreaking);
+        return ResponseEntity.ok(response);
+    }
+
     @DeleteMapping("/articles/{id}")
     public ResponseEntity<Void> deleteArticle(
             @PathVariable Long id,
