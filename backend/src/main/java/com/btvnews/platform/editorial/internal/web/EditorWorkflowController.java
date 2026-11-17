@@ -83,6 +83,24 @@ public class EditorWorkflowController {
         return ResponseEntity.ok(response);
     }
 
+    @PatchMapping("/articles/{id}/unarchive")
+    public ResponseEntity<ArticleDetailResponse> unarchiveArticle(
+            @PathVariable Long id,
+            Authentication authentication) {
+        Long editorId = resolveUserId(authentication);
+        ArticleDetailResponse response = editorialWorkflowService.unarchiveArticle(id, editorId);
+        return ResponseEntity.ok(response);
+    }
+
+    @DeleteMapping("/articles/{id}")
+    public ResponseEntity<Void> deleteArticle(
+            @PathVariable Long id,
+            Authentication authentication) {
+        Long editorId = resolveUserId(authentication);
+        editorialWorkflowService.deleteArticle(id, editorId);
+        return ResponseEntity.noContent().build();
+    }
+
     private Long resolveUserId(Authentication auth) {
         if (auth == null) {
             auth = SecurityContextHolder.getContext().getAuthentication();

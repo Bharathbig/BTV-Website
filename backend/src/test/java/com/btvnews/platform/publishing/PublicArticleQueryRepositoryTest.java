@@ -142,7 +142,7 @@ class PublicArticleQueryRepositoryTest {
         assertThat(result.get().editorName()).isEqualTo("ఎడిటర్");
 
         ArgumentCaptor<MapSqlParameterSource> paramsCaptor = ArgumentCaptor.forClass(MapSqlParameterSource.class);
-        verify(jdbcTemplate).query(contains("WHERE a.status = 'PUBLISHED' AND a.slug = :slug"),
+        verify(jdbcTemplate).query(contains("WHERE a.status = 'PUBLISHED' AND (a.slug = :slug OR a.slug LIKE CONCAT('%-', :slug))"),
                 paramsCaptor.capture(), any(RowMapper.class));
         assertThat(paramsCaptor.getValue().getValue("slug")).isEqualTo("detail-slug");
     }

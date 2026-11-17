@@ -44,4 +44,24 @@ public class AdminUserController {
 
         return UserSummaryDto.fromEntity(updated);
     }
+
+    @PatchMapping("/{id}/status")
+    @Operation(summary = "Activate or deactivate a user account")
+    public UserSummaryDto updateUserStatus(@PathVariable("id") Long id,
+                                           @Valid @RequestBody UpdateUserStatusRequest request,
+                                           org.springframework.security.core.Authentication authentication) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + id));
+
+        if (authentication != null && authentication.getName().equalsIgnoreCase(user.getEmail()) && Boolean.FALSE.equals(request.active())) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.BAD_REQUEST, "You cannot deactivate your own admin account.");
+        }
+
+        user.setActive(request.active());
+        user.setUpdatedAt(Instant.now());
+        User updated = userRepository.save(user);
+
+        return UserSummaryDto.fromEntity(updated);
+    }
 }

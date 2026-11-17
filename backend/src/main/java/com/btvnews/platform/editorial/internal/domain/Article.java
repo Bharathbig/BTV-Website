@@ -214,6 +214,13 @@ public class Article {
         this.updatedAt = Instant.now();
     }
 
+    public void unarchiveAndPublish(Long editorId) {
+        this.status.validateTransitionTo(ArticleStatus.PUBLISHED);
+        this.status = ArticleStatus.PUBLISHED;
+        this.publishedAt = Instant.now();
+        this.updatedAt = Instant.now();
+    }
+
     public Long getAssignedEditorId() {
         return assignedEditor != null ? assignedEditor.getId() : null;
     }

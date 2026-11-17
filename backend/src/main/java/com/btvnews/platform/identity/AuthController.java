@@ -59,7 +59,12 @@ public class AuthController {
     @ResponseStatus(HttpStatus.CREATED)
     public AuthResponse register(@Valid @RequestBody RegisterRequest request) {
         String normalizedEmail = request.email().trim().toLowerCase();
-        if (userRepository.findByEmail(normalizedEmail).isPresent()) {
+        java.util.Optional<User> existing = userRepository.findByEmail(normalizedEmail);
+        if (existing.isPresent()) {
+            if (!existing.get().isActive()) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                        "This account has been deactivated. Registration with this email is not permitted.");
+            }
             throw new ResponseStatusException(HttpStatus.CONFLICT, "An account with this email already exists");
         }
 
@@ -83,7 +88,8 @@ public class AuthController {
                 savedUser.getFullName(),
                 savedUser.getRole(),
                 savedUser.getAssignedLocalityId(),
-                savedUser.getPasswordHash()
+                savedUser.getPasswordHash(),
+                savedUser.isActive()
         );
         String token = jwtService.generateToken(userDetails);
 

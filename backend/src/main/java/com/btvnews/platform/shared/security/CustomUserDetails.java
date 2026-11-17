@@ -17,9 +17,15 @@ public class CustomUserDetails implements UserDetails {
     private final String role;
     private final Long assignedLocalityId;
     private final String passwordHash;
+    private final boolean active;
 
     public CustomUserDetails(Long id, UUID publicId, String email, String fullName,
                              String role, Long assignedLocalityId, String passwordHash) {
+        this(id, publicId, email, fullName, role, assignedLocalityId, passwordHash, true);
+    }
+
+    public CustomUserDetails(Long id, UUID publicId, String email, String fullName,
+                             String role, Long assignedLocalityId, String passwordHash, boolean active) {
         this.id = id;
         this.publicId = publicId;
         this.email = email;
@@ -27,6 +33,7 @@ public class CustomUserDetails implements UserDetails {
         this.role = role;
         this.assignedLocalityId = assignedLocalityId;
         this.passwordHash = passwordHash;
+        this.active = active;
     }
 
     public Long getId() { return id; }
@@ -34,6 +41,7 @@ public class CustomUserDetails implements UserDetails {
     public String getFullName() { return fullName; }
     public String getRole() { return role; }
     public Long getAssignedLocalityId() { return assignedLocalityId; }
+    public boolean isActive() { return active; }
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
@@ -56,5 +64,5 @@ public class CustomUserDetails implements UserDetails {
     public boolean isCredentialsNonExpired() { return true; }
 
     @Override
-    public boolean isEnabled() { return true; }
+    public boolean isEnabled() { return active; }
 }

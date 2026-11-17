@@ -30,7 +30,8 @@ public class CustomUserDetailsService implements UserDetailsService {
                 user.getFullName(),
                 user.getRole(),
                 user.getAssignedLocalityId(),
-                user.getPasswordHash()
+                user.getPasswordHash(),
+                user.isActive()
         );
     }
 }

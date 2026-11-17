@@ -233,6 +233,10 @@ class EditorialWorkflowServiceTest {
         // Step 8: Editor archives article
         article.archive(editor.getId());
         assertThat(article.getStatus()).isEqualTo(ArticleStatus.ARCHIVED);
+
+        // Step 9: Editor unarchives/restores article
+        article.unarchiveAndPublish(editor.getId());
+        assertThat(article.getStatus()).isEqualTo(ArticleStatus.PUBLISHED);
     }
 
     @Test
@@ -274,7 +278,7 @@ class EditorialWorkflowServiceTest {
         assertThat(draftResp.status()).isEqualTo(ArticleStatus.DRAFT);
         assertThat(draftResp.sanitizedContent()).doesNotContain("<script>");
         assertThat(draftResp.sanitizedContent()).contains("విశాఖపట్నం మెట్రో పనులు త్వరలో ప్రారంభం.");
-        assertThat(draftResp.slug()).isEqualTo("విశాఖపట్నం-కొత్త-మెట్రో-ప్రాజెక్ట్");
+        assertThat(draftResp.slug()).startsWith("విశాఖపట్నం-కొత్త-మెట్రో-ప్రాజెక్ట్-");
         assertThat(draftResp.coverImageUrl()).isEqualTo("/api/v1/public/images/" + coverImageId);
 
         // 2. Submit for review

@@ -21,7 +21,7 @@ public enum ArticleStatus {
             case IN_REVIEW -> EnumSet.of(PUBLISHED, CHANGES_REQUESTED, PENDING_REVIEW);
             case CHANGES_REQUESTED -> EnumSet.of(DRAFT, PENDING_REVIEW);
             case PUBLISHED -> EnumSet.of(ARCHIVED);
-            case ARCHIVED -> Collections.emptySet();
+            case ARCHIVED -> EnumSet.of(PUBLISHED);
         };
     }
 

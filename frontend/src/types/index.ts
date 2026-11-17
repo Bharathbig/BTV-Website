@@ -22,12 +22,18 @@ export interface UserSummaryDto {
   role: Role;
   assignedLocalityId: number | null;
   assignedLocalityName: string | null;
+  active: boolean;
   createdAt: string;
 }
 
 export interface UpdateUserRoleRequest {
   id: number;
   role: Role;
+}
+
+export interface UpdateUserStatusRequest {
+  id: number;
+  active: boolean;
 }
 
 export interface AuthState {

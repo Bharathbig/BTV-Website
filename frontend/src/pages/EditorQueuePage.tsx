@@ -8,6 +8,8 @@ import {
   useApproveArticleMutation,
   useRejectArticleMutation,
   useArchiveArticleMutation,
+  useUnarchiveArticleMutation,
+  useDeleteArticleMutation,
   useGetLocalitiesQuery,
   useGetReporterArticleByIdQuery,
 } from '@/store/apiSlice';
@@ -55,6 +57,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Eye,
+  EyeOff,
+  Trash2,
   History,
   Send,
   AlertCircle,
@@ -110,6 +114,8 @@ export const EditorQueuePage: React.FC = () => {
   const [approveArticle, { isLoading: isApproving }] = useApproveArticleMutation();
   const [rejectArticle, { isLoading: isRejecting }] = useRejectArticleMutation();
   const [archiveArticle, { isLoading: isArchiving }] = useArchiveArticleMutation();
+  const [unarchiveArticle, { isLoading: isUnarchiving }] = useUnarchiveArticleMutation();
+  const [deleteArticle, { isLoading: isDeleting }] = useDeleteArticleMutation();
 
   const articles = queueData?.content || [];
   const totalPages = queueData?.totalPages || 0;
@@ -186,12 +192,41 @@ export const EditorQueuePage: React.FC = () => {
   const handleArchive = async (articleId: number) => {
     try {
       await archiveArticle(articleId).unwrap();
-      toast.success('Article archived.');
+      toast.success('Article hidden from public view (Archived).');
       setIsSheetOpen(false);
     } catch (err: unknown) {
       const errorMsg =
         (err as { data?: { detail?: string } })?.data?.detail ||
         'Failed to archive article.';
+      toast.error(errorMsg);
+    }
+  };
+
+  const handleUnarchive = async (articleId: number) => {
+    try {
+      await unarchiveArticle(articleId).unwrap();
+      toast.success('Article restored and published live for readers!');
+      setIsSheetOpen(false);
+    } catch (err: unknown) {
+      const errorMsg =
+        (err as { data?: { detail?: string } })?.data?.detail ||
+        'Failed to restore article.';
+      toast.error(errorMsg);
+    }
+  };
+
+  const handleDelete = async (articleId: number) => {
+    if (!window.confirm('Are you sure you want to permanently delete this article? This action cannot be undone.')) {
+      return;
+    }
+    try {
+      await deleteArticle(articleId).unwrap();
+      toast.success('Article permanently deleted.');
+      setIsSheetOpen(false);
+    } catch (err: unknown) {
+      const errorMsg =
+        (err as { data?: { detail?: string } })?.data?.detail ||
+        'Failed to delete article.';
       toast.error(errorMsg);
     }
   };
@@ -244,6 +279,12 @@ export const EditorQueuePage: React.FC = () => {
             </TabsTrigger>
             <TabsTrigger value="IN_REVIEW" className="text-xs">
               In Review
+            </TabsTrigger>
+            <TabsTrigger value="PUBLISHED" className="text-xs">
+              Published Live
+            </TabsTrigger>
+            <TabsTrigger value="ARCHIVED" className="text-xs">
+              Hidden / Archived
             </TabsTrigger>
             <TabsTrigger value="" className="text-xs">
               All Stories
@@ -548,46 +589,74 @@ export const EditorQueuePage: React.FC = () => {
                 </div>
 
                 <div className="flex flex-wrap items-center justify-end gap-2.5">
-                  {/* Request Changes button */}
+                  {/* Delete button (available for all states) */}
                   <Button
                     type="button"
                     variant="outline"
-                    onClick={() => setIsRejectDialogOpen(true)}
-                    disabled={isRejecting || isApproving}
-                    className="gap-1.5 text-xs text-amber-700 border-amber-300 hover:bg-amber-50"
+                    onClick={() => handleDelete(detailedArticle.id)}
+                    disabled={isDeleting}
+                    className="gap-1.5 text-xs text-red-600 border-red-300 hover:bg-red-50"
                   >
-                    <XCircle className="h-4 w-4" />
-                    Request Revisions
+                    <Trash2 className="h-4 w-4" />
+                    Delete
                   </Button>
 
-                  {/* Archive button */}
+                  {/* If ARCHIVED (Hidden): Show Restore button */}
+                  {detailedArticle.status === 'ARCHIVED' && (
+                    <Button
+                      type="button"
+                      onClick={() => handleUnarchive(detailedArticle.id)}
+                      disabled={isUnarchiving}
+                      className="gap-1.5 text-xs bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm font-bold"
+                    >
+                      <Eye className="h-4 w-4" />
+                      Show Live to Readers (Restore)
+                    </Button>
+                  )}
+
+                  {/* If PUBLISHED: Show Hide/Archive button */}
                   {detailedArticle.status === 'PUBLISHED' && (
                     <Button
                       type="button"
                       variant="outline"
                       onClick={() => handleArchive(detailedArticle.id)}
                       disabled={isArchiving}
-                      className="gap-1.5 text-xs text-gray-600 hover:bg-gray-100"
+                      className="gap-1.5 text-xs text-amber-700 border-amber-300 hover:bg-amber-50 font-medium"
                     >
-                      <Archive className="h-4 w-4" />
-                      Archive Story
+                      <EyeOff className="h-4 w-4" />
+                      Hide from Public (Archive)
                     </Button>
                   )}
 
-                  {/* Approve & Publish button */}
-                  <Button
-                    type="button"
-                    onClick={handleApprove}
-                    disabled={isApproving || isRejecting}
-                    className="gap-1.5 text-xs bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm font-bold"
-                  >
-                    {isApproving ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <CheckCircle2 className="h-4 w-4" />
-                    )}
-                    Approve & Publish Live
-                  </Button>
+                  {/* If in Review / Pending: Show Request Revisions & Approve */}
+                  {detailedArticle.status !== 'PUBLISHED' && detailedArticle.status !== 'ARCHIVED' && (
+                    <>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => setIsRejectDialogOpen(true)}
+                        disabled={isRejecting || isApproving}
+                        className="gap-1.5 text-xs text-amber-700 border-amber-300 hover:bg-amber-50"
+                      >
+                        <XCircle className="h-4 w-4" />
+                        Request Revisions
+                      </Button>
+
+                      <Button
+                        type="button"
+                        onClick={handleApprove}
+                        disabled={isApproving || isRejecting}
+                        className="gap-1.5 text-xs bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm font-bold"
+                      >
+                        {isApproving ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <CheckCircle2 className="h-4 w-4" />
+                        )}
+                        Approve & Publish Live
+                      </Button>
+                    </>
+                  )}
                 </div>
               </div>
             </div>

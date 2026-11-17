@@ -66,8 +66,9 @@ public class EditorialWorkflowService {
 
         String sanitizedHtml = htmlSanitizerService.sanitize(request.rawHtmlContent());
         String baseSlug = slugGeneratorService.generateSlug(request.title());
-        String slug = baseSlug;
-        if (articleRepository.existsBySlug(slug)) {
+        String uniqueSuffix = UUID.randomUUID().toString().substring(0, 8);
+        String slug = baseSlug + "-" + uniqueSuffix;
+        while (articleRepository.existsBySlug(slug)) {
             slug = baseSlug + "-" + UUID.randomUUID().toString().substring(0, 8);
         }
 
@@ -139,8 +140,9 @@ public class EditorialWorkflowService {
 
         if (!article.getTitle().equalsIgnoreCase(request.title().trim())) {
             String baseSlug = slugGeneratorService.generateSlug(request.title());
-            String slug = baseSlug;
-            if (articleRepository.existsBySlug(slug) && !slug.equals(article.getSlug())) {
+            String uniqueSuffix = UUID.randomUUID().toString().substring(0, 8);
+            String slug = baseSlug + "-" + uniqueSuffix;
+            while (articleRepository.existsBySlug(slug) && !slug.equals(article.getSlug())) {
                 slug = baseSlug + "-" + UUID.randomUUID().toString().substring(0, 8);
             }
             article.setSlug(slug);
@@ -427,6 +429,63 @@ public class EditorialWorkflowService {
 
         List<WorkflowLogDto> logs = getWorkflowLogDtos(saved.getId());
         return ArticleDetailResponse.fromEntity(saved, logs);
+    }
+
+    @Transactional
+    public ArticleDetailResponse unarchiveArticle(Long articleId, Long editorId) {
+        Article article = articleRepository.findById(articleId)
+                .orElseThrow(() -> new ResourceNotFoundException("Article not found: " + articleId));
+
+        String previousStatus = article.getStatus().name();
+        article.unarchiveAndPublish(editorId);
+        Article saved = articleRepository.save(article);
+
+        ArticleWorkflowLog log = new ArticleWorkflowLog(
+                saved.getId(),
+                editorId,
+                previousStatus,
+                ArticleStatus.PUBLISHED.name(),
+                "RESTORE_ARTICLE",
+                "Article restored and published live"
+        );
+        workflowLogRepository.save(log);
+
+        eventPublisher.publishEvent(new ArticlePublishedEvent(
+                saved.getId(),
+                saved.getSlug(),
+                saved.getLocality().getId(),
+                saved.getCategory().getId(),
+                saved.getAuthor().getId(),
+                saved.getPublishedAt()
+        ));
+
+        eventPublisher.publishEvent(new ArticleStatusChangedEvent(
+                saved.getId(),
+                saved.getTitle(),
+                saved.getAuthor().getId(),
+                ArticleStatus.PUBLISHED.name(),
+                "Article restored and published live"
+        ));
+
+        List<WorkflowLogDto> logs = getWorkflowLogDtos(saved.getId());
+        return ArticleDetailResponse.fromEntity(saved, logs);
+    }
+
+    @Transactional
+    public void deleteArticle(Long articleId, Long actorId) {
+        Article article = articleRepository.findById(articleId)
+                .orElseThrow(() -> new ResourceNotFoundException("Article not found: " + articleId));
+
+        eventPublisher.publishEvent(new ArticleStatusChangedEvent(
+                article.getId(),
+                article.getTitle(),
+                article.getAuthor().getId(),
+                "ARCHIVED",
+                "Article permanently deleted"
+        ));
+
+        workflowLogRepository.deleteAll(workflowLogRepository.findByArticleIdOrderByCreatedAtDesc(articleId));
+        articleRepository.delete(article);
     }
 
     private List<WorkflowLogDto> getWorkflowLogDtos(Long articleId) {

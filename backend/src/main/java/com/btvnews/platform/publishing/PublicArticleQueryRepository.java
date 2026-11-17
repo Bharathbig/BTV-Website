@@ -135,7 +135,7 @@ public class PublicArticleQueryRepository {
                 "LEFT JOIN users u_editor ON a.assigned_editor_id = u_editor.id " +
                 "JOIN localities l ON a.locality_id = l.id " +
                 "JOIN categories c ON a.category_id = c.id " +
-                "WHERE a.status = 'PUBLISHED' AND a.slug = :slug";
+                "WHERE a.status = 'PUBLISHED' AND (a.slug = :slug OR a.slug LIKE CONCAT('%-', :slug))";
 
         MapSqlParameterSource params = new MapSqlParameterSource("slug", slug);
 

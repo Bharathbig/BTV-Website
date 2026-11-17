@@ -17,6 +17,7 @@ import {
   RegisterRequest,
   UserSummaryDto,
   UpdateUserRoleRequest,
+  UpdateUserStatusRequest,
 } from '@/types';
 import { RootState } from './store';
 
@@ -63,6 +64,15 @@ export const apiSlice = createApi({
         url: `/api/v1/admin/users/${id}/role`,
         method: 'PATCH',
         body: { role },
+      }),
+      invalidatesTags: ['Users'],
+    }),
+
+    updateUserStatus: builder.mutation<UserSummaryDto, UpdateUserStatusRequest>({
+      query: ({ id, active }) => ({
+        url: `/api/v1/admin/users/${id}/status`,
+        method: 'PATCH',
+        body: { active },
       }),
       invalidatesTags: ['Users'],
     }),
@@ -243,6 +253,22 @@ export const apiSlice = createApi({
       }),
       invalidatesTags: ['EditorQueue', 'ReporterArticle', 'Article'],
     }),
+
+    unarchiveArticle: builder.mutation<ArticleDetailResponse, number>({
+      query: (id) => ({
+        url: `/api/v1/editor/articles/${id}/unarchive`,
+        method: 'PATCH',
+      }),
+      invalidatesTags: ['EditorQueue', 'ReporterArticle', 'Article'],
+    }),
+
+    deleteArticle: builder.mutation<void, number>({
+      query: (id) => ({
+        url: `/api/v1/editor/articles/${id}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['EditorQueue', 'ReporterArticle', 'Article'],
+    }),
   }),
 });
 
@@ -251,6 +277,7 @@ export const {
   useRegisterMutation,
   useGetAdminUsersQuery,
   useUpdateUserRoleMutation,
+  useUpdateUserStatusMutation,
   useGetLocalitiesQuery,
   useGetCategoriesQuery,
   useGetPublicArticlesQuery,
@@ -267,4 +294,6 @@ export const {
   useApproveArticleMutation,
   useRejectArticleMutation,
   useArchiveArticleMutation,
+  useUnarchiveArticleMutation,
+  useDeleteArticleMutation,
 } = apiSlice;
